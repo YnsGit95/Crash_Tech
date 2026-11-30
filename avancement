@@ -1,8 +1,7 @@
                                       ------------ avancement -------------
 
 
-
- +1er rendez_vous:
+- 1ere semaine :
 
     +lucien: -creation des structures
              -le main dans year data
@@ -20,3 +19,19 @@
                         -manque de certaines fonctions comme la fonction liberation de l'avl
                         -pour lire chaque ligne on eu une incertitude sur la maniere comment on peut le faire
                         - difficulté dans year_data, premiere av
+
+- 2eme semaine :
+
+    +lucien: -creation des fonctions avl (avl.h et avl.c)
+
+
+
+    +amir :
+
+
+
+    +yanis:
+
+
+
+   +problemes rencontres:
