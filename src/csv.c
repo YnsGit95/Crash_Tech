@@ -44,11 +44,11 @@ int lire_ligne(char *texte, LigneCsv *res)
 
     for (i = 0;i<9; i++){      // On répète pour chacune des 9 colonnes
         champs[i] = p;             // La colonne i commence ici
-        p = strchr(p, ';');        // On cherche le ';' qui la termine
+        p = strchr(p, ';');        //On cherche le  point virgul qui la termine pouur qu'on met notre '\0'
         if (p == NULL){           // si on trouve pas le point virgul
             break;                 // on arrête de chercher cest a dire quon terminer la ligne
         }
-        *p ='\0'; // On remplace le ';' par '\0' : la colonne est terminée
+        *p ='\0'; // On remplace le point virgul par '\0'
         p++;   // On avance d'un cran pour commencer la colonne suivante
     }
 
@@ -108,15 +108,15 @@ void csv_ouvrir(LecteurCsv* lecteur, const char* chemin) {
     }
 }
 
-    //apres on va lire ligne parligne jusqua trouver une ligne correcte (sous le format quon voulait avoir) et on va le recuperer
+    //appres on va lire ligne parligne jusqua trouver une ligne correcte (sous le format quon voulait avoir) et on va le recuperer
 int csv_suivante(LecteurCsv* lecteur, LigneCsv* res) {
     while (getline(&lecteur->buffer, &lecteur->capacite, lecteur->fichier) != -1) {
         lecteur->num_ligne++;
         retirer_fin_ligne(lecteur->buffer);
-
+//avec continue on continu a parcourir le tableau on la mis juste pour la robustesse de notre programme 
         if (lecteur->buffer[0] == '\0')
             continue;                                 
-        if (lecteur->num_ligne == 1 && !isdigit((unsigned char)lecteur->buffer[0]))
+        if (lecteur->num_ligne == 1 && !isdigit((unsigned char)lecteur->buffer[0]))//il faut que notre lecteur soit positive  
             continue;                                  
 
         if (lire_ligne(lecteur->buffer, res))
@@ -126,7 +126,7 @@ int csv_suivante(LecteurCsv* lecteur, LigneCsv* res) {
     return 0;                                           
 }
 
-
+//si on a termine de lire notre fichier on va tout simplement le fermer
 void csv_fermer(LecteurCsv* lecteur) {
     free(lecteur->buffer);
     fclose(lecteur->fichier);
