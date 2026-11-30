@@ -4,19 +4,19 @@
 #include <ctype.h>
 
 
-/* Convertit une colonne en entier. Renvoie 0 si ce n'est pas un nombre */
-static int champ_entier(const char* champ, int* resultat) {
+/ Convertit une colonne en entier. Renvoie 0 si ce n'est pas un nombre */
+int champ_entier(const char* champ, int* resultat) {
     char* fin;
-    long valeur = strtol(champ, &fin, 10);
+    long valeur = strtol(champ, &fin, 10);//comme atoi mais ici elle le convertit en un long
     if (fin == champ || *fin != '\0')
         return 0;
-    *resultat = (int)valeur;
+    *resultat = (int)valeur;//on la force pour que ca soit un int
     return 1;
 }
 
 
-/* Pareil, mais une colonne vide est acceptée et vaut -1 (ex : année de naissance non renseignée) */
-static int champ_entier_optionnel(const char* champ, int* resultat) {
+// Pareil, mais une colonne vide est acceptée et vaut -1 (ex : année de naissance non renseignée) 
+ int champ_entier_optionnel(const char* champ, int* resultat) {
     if (*champ == '\0') {
         *resultat = -1;
         return 1;
@@ -25,8 +25,8 @@ static int champ_entier_optionnel(const char* champ, int* resultat) {
 }
 
 
-/* Copie une colonne texte si elle rentre dans le tableau (sinon on refuse) */
-static int champ_texte(const char* champ, char* destination, size_t taille) {
+// Copie une colonne texte si elle rentre dans le tableau (sinon on refuse) 
+ int champ_texte(const char* champ, char* destination, size_t taille) {
     size_t lg = strlen(champ);
     if (lg == 0 || lg >= taille)
         return 0;
@@ -45,8 +45,8 @@ int lire_ligne(char *texte, LigneCsv *res)
     for (i = 0;i<9; i++){      // On répète pour chacune des 9 colonnes
         champs[i] = p;             // La colonne i commence ici
         p = strchr(p, ';');        // On cherche le ';' qui la termine
-        if (p == NULL){           // Pas de ';' trouvé...
-            break;                 // ...on arrête de chercher
+        if (p == NULL){           // si on trouve pas le point virgul
+            break;                 // on arrête de chercher cest a dire quon terminer la ligne
         }
         *p ='\0'; // On remplace le ';' par '\0' : la colonne est terminée
         p++;   // On avance d'un cran pour commencer la colonne suivante
