@@ -4,7 +4,7 @@
 #include <ctype.h>
 
 
-/ Convertit une colonne en entier. Renvoie 0 si ce n'est pas un nombre */
+// Convertit une colonne en entier. Renvoie 0 si ce n'est pas un nombre */
 int champ_entier(const char* champ, int* resultat) {
     char* fin;
     long valeur = strtol(champ, &fin, 10);//comme atoi mais ici elle le convertit en un long
