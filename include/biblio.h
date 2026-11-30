@@ -24,7 +24,6 @@ typedef enum{
     MODE_QUITTER
 } Mode;
 
-/*
 typedef struct victime{
     int place; //1 pour les conducteurs, 2 pour les passagers à l’avant, 10 pour les pietons, autre pour d’autres emplacements
     int genre; //1 masculin, 2 féminin, autre si non relevé ou autre genre
@@ -51,7 +50,5 @@ typedef struct accident{
 typedef struct {
     Accident* p;
 }pAccident;
-
-*/
 
 #endif
