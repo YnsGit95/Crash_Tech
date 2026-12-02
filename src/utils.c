@@ -27,3 +27,14 @@ const char* nom_mode(Mode mode) {
         default:         return "?";
     }
 }
+
+
+const char* texte_type(int type){
+    switch(type){
+        case 1 : return "conducteurs";
+        case 2 : return "passagers";
+        case 3 : return "piétons";
+        default : return "inconnu";
+    }
+}
+
