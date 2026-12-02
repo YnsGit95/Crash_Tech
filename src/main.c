@@ -1,9 +1,11 @@
+#include "utils.h"
+#include "menu.h" 
 #include "year_data.h"
 #include "age_data.h"
 #include "crash_data.h"
 
-/* Les modes sont branchés ici au fur et à mesure */
-static void lancer_mode(Mode mode, const char* chemin) {
+// Les modes sont branchés ici au fur et à mesure
+void lancer_mode(Mode mode, const char* chemin) {
     switch (mode) {
         case MODE_YEAR:
             lancer_year_data(chemin);
@@ -15,7 +17,7 @@ static void lancer_mode(Mode mode, const char* chemin) {
 }
 
 int main(int argc, char* argv[]) {
-    /* ./crashTech YEAR_DATA data.csv : lancement direct avec la commande */
+    //./crashTech YEAR_DATA data.csv : lancement direct avec la commande
     if (argc == 3) {
         Mode mode = texte_vers_mode(argv[1]);
         if (mode == MODE_INVALIDE)
@@ -24,7 +26,7 @@ int main(int argc, char* argv[]) {
         return EXIT_SUCCESS;
     }
 
-    /* ./crashTech : sans argument, on affiche un menu interactif (parceque oui je trouve ca plus cool) */
+    // ./crashTech : sans argument, on affiche un menu interactif (parceque oui je trouve ca plus cool) 
     if (argc == 1) {
         char chemin[512];
         Mode mode;
