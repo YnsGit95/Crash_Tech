@@ -1,11 +1,6 @@
-#include "biblio.h"
-#include "utils.h"
-#include "menu.h"
-
-#include "biblio.h"
-#include "utils.h"
-#include "menu.h"
 #include "year_data.h"
+#include "age_data.h"
+#include "crash_data.h"
 
 /* Les modes sont branchés ici au fur et à mesure */
 static void lancer_mode(Mode mode, const char* chemin) {
