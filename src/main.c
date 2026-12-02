@@ -36,7 +36,7 @@ int main(int argc, char* argv[]) {
         return EXIT_SUCCESS;
     }
 
-    fprintf(stderr, "Usage : %s                       (menu)\n", argv[0]);
-    fprintf(stderr, "        %s MODE fichier.csv      (MODE = YEAR_DATA, AGE_DATA ou CRASH_DATA)\n", argv[0]);
+    fprintf(stderr, "Usage : %s (menu)\n", argv[0]);
+    fprintf(stderr, "%s MODE fichier.csv (MODE = YEAR_DATA, AGE_DATA ou CRASH_DATA)\n", argv[0]);
     return EXIT_FAILURE;
 }
