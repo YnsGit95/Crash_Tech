@@ -8,6 +8,7 @@
 #define G_HOMME 0
 #define G_FEMME 1
 #define G_AUTRE 2
+#define TOUS   -1 
 
 //indice de type de personne 
 #define T_CONDUCTEUR 0
@@ -33,7 +34,7 @@ Age* trouver_ou_creer(Age** tete, int age) {//pour creer notree liste dchaineees
     return nouveau;
 }
   
- unsigned long charger_ages(const char* chemin, Age** tete) {//chemin cest notre fichier quon voulait ouvrir  
+ long charger_ages(const char* chemin, Age** tete) {//chemin cest notre fichier quon voulait ouvrir  
     LecteurCsv lecteur;
     LigneCsv ligne;
     unsigned long comptees = 0;//les n ombres de victimes 
@@ -69,11 +70,29 @@ printf("%lu de victimes comptées, %lu ignorées (pas d'âge ou de type exploita
     printf("  %lu lignes du fichier mal formées\n", lecteur.nb_ignorees);
     csv_fermer(&lecteur);
     return comptees;
+  }
+}
+long compter(const Age* a, int genre, int type) {
+    unsigned long total = 0;//un compteur vide danslequel on va additionner les cases acceptes(pas mal formé) juste pour la robustesse du programme 
+
+    for (int g = 0; g < 3; g++) {//on va parcourir les trois lignes de chaque genre 
+        if (genre != TOUS && g != genre)//genre cest nous ce qu'on demande et le g cest le genre parcourue dans le tableau 
+            continue;
+        for (int t = 0; t < 3; t++) {//on va parcourir les colonnes qui sont les types
+            if (type != TOUS && t != type)//type cest nous ce quon demande et t le  type parcourue dans le tableau 
+                continue;
+            total += a->compte[g][t];//on va ajouter cette ligne de tableau 
+        }
+    }
+    return total;
 }
 
 
-}
-  
+
+
+
+
+
 void afficher_pyramide(const Age* tete, Vue vue, int filtre){
 
 }
@@ -85,3 +104,4 @@ void liberer_ages(Age* tete){
 void lancer_age_data(const char* chemin)[
 
 }
+6
