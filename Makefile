@@ -1,5 +1,5 @@
 # Compilateur et options
-CC      = gcc
+CC = gcc
 CFLAGS  = -Wall -Wextra -g -Iinclude
 LDFLAGS =
 
