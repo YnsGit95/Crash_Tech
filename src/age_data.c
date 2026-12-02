@@ -2,6 +2,15 @@
 #include "age_data.h"
 #include "csv.h"
 
+#define AGE_MAX 120
+#define LARGEUR_BARRE 25
+
+// Indices de genre 
+#define G_HOMME 0
+#define G_FEMME 1
+#define G_AUTRE 2
+
+
 
 
 Age* trouver_ou_creer(Age** tete, int age) {
