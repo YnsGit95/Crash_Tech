@@ -26,7 +26,7 @@ int main(int argc, char* argv[]) {
         return EXIT_SUCCESS;
     }
 
-    // ./crashTech : sans argument, on affiche un menu interactif (parceque oui je trouve ca plus cool) 
+    // ./crashTech : sans argument, on affiche un menu interactif (parce que oui je trouve ca plus cool) 
     if (argc == 1) {
         char chemin[512];
         Mode mode;
