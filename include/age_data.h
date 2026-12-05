@@ -22,6 +22,6 @@ void lancer_age_data(const char* chemin);
 Age* trouver_ou_creer(Age** tete, int age);
 void afficher_pyramide(const Age* tete, Vue vue, int filtre);
 void liberer_ages(Age* tete);
-void lancer_age_data(const char* chemin):
+void lancer_age_data(const char* chemin);
 
 #endif
