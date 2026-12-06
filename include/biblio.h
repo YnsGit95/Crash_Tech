@@ -1,13 +1,13 @@
 #ifndef BIBLIO_H
 #define BIBLIO_H
-
+//tous les biblio quon a besoin
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <math.h>
 #include <time.h>
 #include <unistd.h>
-
+//nos canstantes
 #define ANNEE_MIN 2005
 #define ANNEE_MAX 2024
 #define NB_ANNEES (ANNEE_MAX - ANNEE_MIN + 1)
@@ -15,7 +15,7 @@
 #define TAILLE_ID_VEHICULE 7
 #define TAILLE_ID_COLLISION 9
 
-
+//enumeration par ordre
 typedef enum{ 
     MODE_INVALIDE, 
     MODE_YEAR, 
@@ -46,7 +46,7 @@ typedef struct accident{
     struct accident* fg;
     struct accident* fd;
 }Accident;
-
+//pointeur vers accident
 typedef struct {
     Accident* p;
 }pAccident;
