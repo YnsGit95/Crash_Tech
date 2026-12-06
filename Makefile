@@ -16,7 +16,8 @@ SRCS = $(SRC_DIR)/main.c \
        $(SRC_DIR)/menu.c \
        $(SRC_DIR)/utils.c \
        $(SRC_DIR)/csv.c \
-       $(SRC_DIR)/year_data.c
+       $(SRC_DIR)/year_data.c \
+	   $(SRC_DIR)/age_data.c
 
 OBJS = $(SRCS:$(SRC_DIR)/%.c=$(OBJ_DIR)/%.o)
 

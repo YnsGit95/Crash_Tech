@@ -1,107 +1,404 @@
 #include "age_data.h"
-
+#include "menu.h"
+#include "utils.h"
 
 #define AGE_MAX 120
-#define LARGEUR_BARRE 25
+#define LARGEUR_BARRE 20
 
-// Indices de genre:les trois genres
+// lignes du tableau compte
 #define G_HOMME 0
 #define G_FEMME 1
 #define G_AUTRE 2
-#define TOUS   -1 
 
-//indice de type de personne 
+// colonnes du tableau compte
 #define T_CONDUCTEUR 0
 #define T_PASSAGER   1
 #define T_PIETON     2
 
-//on mis notre tableau double avec [genre][type]
-Age* trouver_ou_creer(Age** tete, int age) {//pour creer notree liste dchaineees qui contient un tableau avec les données quon a besoin 
-    Age** courant = tete;
+// filtre desactive
+#define TOUS -1
 
-    while (*courant != NULL && (*courant)->age < age)
-        courant = &(*courant)->suivant;
+static char* NOMS_GENRE[3] = { "HOMMES", "FEMMES", "AUTRE" };
+static char* NOMS_TYPE[3]  = { "CONDUCTEURS", "PASSAGERS", "PIETONS" };
 
-    if (*courant != NULL && (*courant)->age == age){ //si cela existe deja on va pas le remettre
-        return *courant;
-    }
-    Age* nouveau = calloc(1, sizeof(Age));  //memoire allouee  avec des  zeros partout(on a un seul element0) 
-    if (nouveau == NULL)
+
+// ---------- liste chainee ----------
+
+static Age* creer_age(int age) {
+    Age* nouveau = malloc(sizeof(Age));
+    if (nouveau == NULL) {
         erreur_fatale("Allocation mémoire impossible");
+    }
+
     nouveau->age = age;
-    nouveau->suivant = *courant;
-    *courant = nouveau;
+    for (int g = 0; g < 3; g++) {
+        for (int t = 0; t < 3; t++) {
+            nouveau->compte[g][t] = 0;
+        }
+    }
+    nouveau->suivant = NULL;
     return nouveau;
 }
-  
- long charger_ages(const char* chemin, Age** tete) {//chemin cest notre fichier quon voulait ouvrir  
+
+// la liste reste triee du plus vieux au plus jeune,
+// comme ca la pyramide s'affiche dans l'ordre sans rien trier
+Age* trouver_ou_creer(Age** tete, int age) {
+    Age* precedent = NULL;
+    Age* courant = *tete;
+
+    while (courant != NULL && courant->age > age) {
+        precedent = courant;
+        courant = courant->suivant;
+    }
+
+    if (courant != NULL && courant->age == age) {
+        return courant;
+    }
+
+    // l'age n'existe pas encore : on l'insere entre precedent et courant
+    Age* nouveau = creer_age(age);
+    nouveau->suivant = courant;
+
+    if (precedent == NULL) {
+        *tete = nouveau;
+    } else {
+        precedent->suivant = nouveau;
+    }
+    return nouveau;
+}
+
+void liberer_ages(Age* tete) {
+    while (tete != NULL) {
+        Age* suivant = tete->suivant;   // a recuperer avant le free
+        free(tete);
+        tete = suivant;
+    }
+}
+
+
+// ---------- lecture du fichier ----------
+
+long charger_ages(const char* chemin, Age** tete) {
     LecteurCsv lecteur;
     LigneCsv ligne;
-    unsigned long comptees = 0;//les n ombres de victimes 
-    unsigned long ignorees = 0;//cest pour les victimes ou on n'a pas l'annee de naissance 
+    long comptees = 0;
+    long ignorees = 0;
 
-    csv_ouvrir(&lecteur, chemin);//on ouvre notre fichier 
+    csv_ouvrir(&lecteur, chemin);
 
-     while (csv_suivante(&lecteur, &ligne)) {//si cest notre ligne existe 
-        //age au moment de l'accident 
+    while (csv_suivante(&lecteur, &ligne)) {
         int age = ligne.annee - ligne.annee_naissance;
-        //verifiee nos donnees 
-          if (ligne.annee_naissance <= 0 || age < 0 || age > AGE_MAX || ligne.type < 1 || ligne.type > 3) {
+
+        // sans age ou sans type, la victime ne peut pas aller dans la pyramide
+        int valide = 1;
+        if (ligne.annee < ANNEE_MIN || ligne.annee > ANNEE_MAX) valide = 0;
+        if (ligne.annee_naissance <= 0) valide = 0;
+        if (age < 0 || age > AGE_MAX) valide = 0;
+        if (ligne.type < 1 || ligne.type > 3) valide = 0;
+
+        if (valide == 0) {
             ignorees++;
-            continue;
+        } else {
+            int g;
+            if (ligne.genre == 1) {
+                g = G_HOMME;
+            } else if (ligne.genre == 2) {
+                g = G_FEMME;
+            } else {
+                g = G_AUTRE;
+            }
+
+            int t = ligne.type - 1;   // le fichier commence a 1, le tableau a 0
+
+            Age* a = trouver_ou_creer(tete, age);
+            a->compte[g][t]++;
+            comptees++;
         }
-     if (ligne.genre == 1) {//on va voir on est sur quel genre 
-    g = G_HOMME;
-}
-else {
-    if (ligne.genre == 2) {
-        g = G_FEMME;
     }
-    else {
-        g = G_AUTRE;
-    }
- //maintenant on va remplir notre tableau chainee avec ce qui est trouve
-     Age* a = trouver_ou_creer(tete, age);
-        a->compte[g][ligne.type - 1]++;      //cest un tableau double avec [genre][type]
-        comptees++;
-    }
-printf("%lu de victimes comptées, %lu ignorées (pas d'âge ou de type exploitable)\n",
+
+    printf("  %ld victimes comptées, %ld ignorées (pas d'âge ou de type utilisable)\n",
            comptees, ignorees);
     printf("  %lu lignes du fichier mal formées\n", lecteur.nb_ignorees);
     csv_fermer(&lecteur);
     return comptees;
-  }
 }
-long compter(const Age* a, int genre, int type) {
-    unsigned long total = 0;//un compteur vide danslequel on va additionner les cases acceptes(pas mal formé) juste pour la robustesse du programme 
 
-    for (int g = 0; g < 3; g++) {//on va parcourir les trois lignes de chaque genre 
-        if (genre != TOUS && g != genre)//genre cest nous ce qu'on demande et le g cest le genre parcourue dans le tableau 
-            continue;
-        for (int t = 0; t < 3; t++) {//on va parcourir les colonnes qui sont les types
-            if (type != TOUS && t != type)//type cest nous ce quon demande et t le  type parcourue dans le tableau 
-                continue;
-            total += a->compte[g][t];//on va ajouter cette ligne de tableau 
+
+// ---------- calculs ----------
+
+// additionne les cases du tableau qui passent les deux filtres
+long compter(Age* a, int genre, int type) {
+    long total = 0;
+
+    for (int g = 0; g < 3; g++) {
+        for (int t = 0; t < 3; t++) {
+            int bon_genre = (genre == TOUS || genre == g);
+            int bon_type = (type == TOUS || type == t);
+            if (bon_genre && bon_type) {
+                total = total + a->compte[g][t];
+            }
         }
     }
     return total;
 }
 
-
-
-
-
-
-
-void afficher_pyramide(const Age* tete, Vue vue, int filtre){
-
+// une colonne disparait si le filtre de son propre axe l'exclut
+static int colonne_active(Vue vue, int c, int filtre_genre, int filtre_type) {
+    int filtre;
+    if (vue == VUE_GENRE) {
+        filtre = filtre_genre;
+    } else {
+        filtre = filtre_type;
+    }
+    return (filtre == TOUS || filtre == c);
 }
 
-void liberer_ages(Age* tete){
-
+// le contenu d'une colonne tient compte du filtre de l'autre axe
+static long valeur_colonne(Age* a, Vue vue, int c, int filtre_genre, int filtre_type) {
+    if (vue == VUE_GENRE) {
+        return compter(a, c, filtre_type);
+    } else {
+        return compter(a, filtre_genre, c);
+    }
 }
 
-void lancer_age_data(const char* chemin)[
 
+// ---------- affichage ----------
+
+static void repeter(char c, int n) {
+    for (int i = 0; i < n; i++) {
+        printf("%c", c);
+    }
 }
-6
+
+// la plus grande valeur du tableau prend toute la largeur
+static int longueur_barre(long valeur, long maxi) {
+    if (maxi == 0) {
+        return 0;
+    }
+    int n = valeur * LARGEUR_BARRE / maxi;
+    if (n == 0 && valeur > 0) {
+        n = 1;   // sinon les toutes petites valeurs disparaissent
+    }
+    return n;
+}
+
+// les deux barres font toujours LARGEUR_BARRE caracteres pour garder les colonnes alignees
+static void barre_vers_gauche(int n) {
+    repeter(' ', LARGEUR_BARRE - n);
+    repeter('#', n);
+}
+
+static void barre_vers_droite(int n) {
+    repeter('#', n);
+    repeter(' ', LARGEUR_BARRE - n);
+}
+
+static void texte_a_gauche(char* texte, int largeur) {
+    printf("%s", texte);
+    repeter(' ', largeur - strlen(texte));
+}
+
+static void texte_a_droite(char* texte, int largeur) {
+    repeter(' ', largeur - strlen(texte));
+    printf("%s", texte);
+}
+
+static void afficher_filtres(int filtre_genre, int filtre_type) {
+    char* genres[3] = { "hommes", "femmes", "autre" };
+    char* types[3] = { "conducteurs", "passagers", "piétons" };
+
+    printf("genre = ");
+    if (filtre_genre == TOUS) {
+        printf("tous");
+    } else {
+        printf("%s", genres[filtre_genre]);
+    }
+
+    printf(", type = ");
+    if (filtre_type == TOUS) {
+        printf("tous");
+    } else {
+        printf("%s", types[filtre_type]);
+    }
+    printf("\n");
+}
+
+
+void afficher_pyramide(Age* tete, Vue vue, int filtre_genre, int filtre_type) {
+    long totaux[3] = { 0, 0, 0 };
+    long total = 0;
+    long maxi = 0;
+
+    char** noms;
+    if (vue == VUE_GENRE) {
+        noms = NOMS_GENRE;
+    } else {
+        noms = NOMS_TYPE;
+    }
+
+    // premier passage : il faut le total pour les pourcentages
+    // et la plus grande valeur pour l'echelle des barres
+    Age* a = tete;
+    while (a != NULL) {
+        for (int c = 0; c < 3; c++) {
+            if (colonne_active(vue, c, filtre_genre, filtre_type)) {
+                long v = valeur_colonne(a, vue, c, filtre_genre, filtre_type);
+                totaux[c] = totaux[c] + v;
+                if (v > maxi) {
+                    maxi = v;
+                }
+            }
+        }
+        a = a->suivant;
+    }
+    total = totaux[0] + totaux[1] + totaux[2];
+
+    if (total == 0) {
+        printf("\n  Aucune victime pour ces filtres.\n");
+        return;
+    }
+
+    // les hommes a gauche de l'age donnent la forme de pyramide
+    int hommes_a_gauche = 0;
+    if (vue == VUE_GENRE && colonne_active(vue, G_HOMME, filtre_genre, filtre_type)) {
+        hommes_a_gauche = 1;
+    }
+
+    // si les hommes sont deja a gauche, la partie droite commence aux femmes
+    int debut = 0;
+    if (hommes_a_gauche) {
+        debut = 1;
+    }
+
+    if (vue == VUE_GENRE) {
+        afficher_titre("Pyramide des âges par genre");
+    } else {
+        afficher_titre("Pyramide des âges par type");
+    }
+    printf("  Filtres : ");
+    afficher_filtres(filtre_genre, filtre_type);
+    printf("\n");
+
+    // en-tete : la largeur totale sert ensuite pour les lignes de tirets
+    int largeur_colonne = LARGEUR_BARRE + 8;   // barre + pourcentage
+    int largeur_tableau;
+
+    printf("  ");
+    if (hommes_a_gauche) {
+        texte_a_droite(noms[G_HOMME], largeur_colonne);
+        printf(" | AGE ");
+        largeur_tableau = largeur_colonne + 7;
+    } else {
+        printf("AGE ");
+        largeur_tableau = 4;
+    }
+    for (int c = debut; c < 3; c++) {
+        if (colonne_active(vue, c, filtre_genre, filtre_type)) {
+            printf("| ");
+            texte_a_gauche(noms[c], largeur_colonne);
+            printf(" ");
+            largeur_tableau = largeur_tableau + largeur_colonne + 3;
+        }
+    }
+    printf("\n  ");
+    repeter('-', largeur_tableau);
+    printf("\n");
+
+    // second passage : une ligne par age
+    a = tete;
+    while (a != NULL) {
+        long somme = 0;
+        for (int c = 0; c < 3; c++) {
+            if (colonne_active(vue, c, filtre_genre, filtre_type)) {
+                somme = somme + valeur_colonne(a, vue, c, filtre_genre, filtre_type);
+            }
+        }
+
+        // on saute les ages ou personne ne correspond aux filtres
+        if (somme > 0) {
+            if (hommes_a_gauche) {
+                long h = valeur_colonne(a, vue, G_HOMME, filtre_genre, filtre_type);
+                printf("  %6.2f%% ", 100.0 * h / total);
+                barre_vers_gauche(longueur_barre(h, maxi));
+                printf(" | %3d ", a->age);
+            } else {
+                printf("  %3d ", a->age);
+            }
+
+            for (int c = debut; c < 3; c++) {
+                if (colonne_active(vue, c, filtre_genre, filtre_type)) {
+                    long v = valeur_colonne(a, vue, c, filtre_genre, filtre_type);
+                    printf("| ");
+                    barre_vers_droite(longueur_barre(v, maxi));
+                    printf(" %6.2f%% ", 100.0 * v / total);
+                }
+            }
+            printf("\n");
+        }
+
+        a = a->suivant;
+    }
+
+    printf("  ");
+    repeter('-', largeur_tableau);
+    printf("\n  Total : %ld victimes  ", total);
+    for (int c = 0; c < 3; c++) {
+        if (colonne_active(vue, c, filtre_genre, filtre_type)) {
+            printf("  %s %.2f%%", noms[c], 100.0 * totaux[c] / total);
+        }
+    }
+    printf("\n");
+}
+
+
+// ---------- menu ----------
+
+void lancer_age_data(const char* chemin) {
+    Age* tete = NULL;
+    int filtre_genre = TOUS;
+    int filtre_type = TOUS;
+    int choix;
+
+    printf("\nChargement de %s ...\n", chemin);
+    if (charger_ages(chemin, &tete) == 0) {
+        printf("  Aucune victime avec un âge utilisable.\n");
+        return;
+    }
+
+    do {
+        printf("\n----- AGE_DATA -----\n");
+        printf("Filtres actuels : ");
+        afficher_filtres(filtre_genre, filtre_type);
+        printf("  1. Statistiques par type de personne (conducteur / passager / piéton)\n");
+        printf("  2. Statistiques par genre (homme / femme / autre)\n");
+        printf("  3. Filtrer sur un genre\n");
+        printf("  4. Filtrer sur un type de personne\n");
+        printf("  5. Enlever les filtres\n");
+        printf("  0. Retour\n");
+        choix = lire_entier("> ", 0, 5);
+
+        // dans les sous-menus, 0 veut dire "tous" : le -1 donne TOUS,
+        // et les autres choix tombent directement sur les bons indices
+        if (choix == 1) {
+            afficher_pyramide(tete, VUE_TYPE, filtre_genre, filtre_type);
+        }
+        else if (choix == 2) {
+            afficher_pyramide(tete, VUE_GENRE, filtre_genre, filtre_type);
+        }
+        else if (choix == 3) {
+            printf("Genre : 0. Tous  1. Hommes  2. Femmes  3. Autre\n");
+            filtre_genre = lire_entier("> ", 0, 3) - 1;
+        }
+        else if (choix == 4) {
+            printf("Type : 0. Tous  1. Conducteurs  2. Passagers  3. Piétons\n");
+            filtre_type = lire_entier("> ", 0, 3) - 1;
+        }
+        else if (choix == 5) {
+            filtre_genre = TOUS;
+            filtre_type = TOUS;
+        }
+    } while (choix != 0);
+
+    liberer_ages(tete);
+}
