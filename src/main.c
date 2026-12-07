@@ -27,24 +27,25 @@ int main(int argc, char* argv[]) {
  //     argc    = 3
  //     argv[0] = "./crashTech"
    //   argv[1] = "YEAR_DATA"
-     // argv[2] = "data.csv"if (argc == 3) {
-        Mode mode = texte_vers_mode(argv[1]);//on a le preùier mode year data
-        if (mode == MODE_INVALIDE)//si le mode nexiste pas
+     // argv[2] = "data.csv"
+    if(argc== 3){
+        Mode mode=texte_vers_mode(argv[1]);//on a le preùier mode year data
+        if(mode==MODE_INVALIDE)//si le mode nexiste pas
             erreur_fatale("Mode inconnu. Modes possibles : YEAR_DATA, AGE_DATA, CRASH_DATA");
         lancer_mode(mode, argv[2]);
         return EXIT_SUCCESS;//0 si tout a bien marche
     }
 
  //cas2: si on lance sans argument 
-    if (argc == 1){
+    if (argc==1){
         char chemin[512];
         Mode mode;
-        while ((mode = menu_choisir_mode()) != MODE_QUITTER){// /* Tant que l'utilisateur ne choisit pas "Quitter", on recommence :
+        while((mode = menu_choisir_mode()) != MODE_QUITTER){//Tant que l'utilisateur ne choisit pas "Quitter", on recommence :
          //   1/ menu_choisir_mode():quel traitement ?
            // 2/ menu_choisir_fichier():quel fichier ? (renvoie 0 si annulé ou illisible)
            //3/ lancer_mode()  : on exécute le traitement
         
-            if (menu_choisir_fichier(chemin, sizeof chemin))
+            if(menu_choisir_fichier(chemin, sizeof chemin))
                 lancer_mode(mode, chemin);
         }
         printf("Au revoir !\n");
