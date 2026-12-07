@@ -77,10 +77,10 @@ int lire_ligne(char *texte, LigneCsv *res)
     if (!champ_entier(champs[6], &res->genre)){//col7:genre
         return 0;
     }
-    if (!champ_entier_optionnel(champs[7], &res->annee_naissance)){//col8:
+    if(!champ_entier_optionnel(champs[7], &res->annee_naissance)){//col8:
         return 0;
     } 
-    if (!champ_entier_optionnel(champs[8], &res->trajet){//col 9:motif du trajet (-1 si vide)
+    if(!champ_entier_optionnel(champs[8], &res->trajet)){//col 9:motif du trajet (-1 si vide)
         return 0;
     } 
 
