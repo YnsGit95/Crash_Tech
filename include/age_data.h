@@ -17,11 +17,11 @@ typedef enum {
     VUE_TYPE     // conducteurs, passagers, pietons
 } Vue;
 
-Age* trouver_ou_creer(Age** tete, int age);
-long charger_ages(const char* chemin, Age** tete);
-long compter(Age* a, int genre, int type);
-void afficher_pyramide(Age* tete, Vue vue, int filtre_genre, int filtre_type);
-void liberer_ages(Age* tete);
-void lancer_age_data(const char* chemin);
+Age* trouver_ou_creer(Age** tete, int age);//cherche le chainon de cet age sil existe sinon il le cree
+long charger_ages(const char* chemin, Age** tete);//lit tout le csv et rempli la liste et renvoie le nombre de victime compté 
+long compter(Age* a, int genre, int type);//additionne les victimes d'un chaînon selon les filtres genre et type
+void afficher_pyramide(Age* tete, Vue vue, int filtre_genre, int filtre_type);//on va afficher notre pyramide selon les filtres quon a mis dans notre fonction
+void liberer_ages(Age* tete);//liberer toute la memoire de la liste
+void lancer_age_data(const char* chemin);//la fonction avec laquelle on fait marcher ce mode
 
 #endif
