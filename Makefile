@@ -40,7 +40,7 @@ $(OBJ_DIR)/%.o: $(SRC_DIR)/%.c $(HEADERS) | $(OBJ_DIR)#ce dernier truc voulait d
 
 #on va creer le dosiier obj
 $(OBJ_DIR):
-	mkdir -p $(OBJ_DIR)# le -p pour eviter une erreur si y'en a
+	mkdir -p $(OBJ_DIR) #le -p pour eviter une erreur si y'en a
 
 run: $(EXEC)
 	./$(EXEC)
