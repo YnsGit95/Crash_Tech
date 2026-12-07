@@ -50,5 +50,5 @@ clean:
 	rm -rf $(OBJ_DIR) $(EXEC)
 
 rebuild: clean all#tout est supprimer et recompilé
-//phony dit au make que ces commande la ne sont pas des fichiers
+#phony dit au make que ces commande la ne sont pas des fichiers
 .PHONY: all run clean rebuild//on efface tout ce qui a ete compilé et puis recompile depuis zero
