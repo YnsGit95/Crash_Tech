@@ -1,6 +1,6 @@
 #include "menu.h"
 #include "utils.h"
-#include <dirent.h>
+#include <dirent.h>//(opendir,readdir:parcourir le contenu d'un dossier) 
 
 void afficher_titre(const char* titre) {
     printf("\n==================================================\n");
