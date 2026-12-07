@@ -81,7 +81,7 @@ static int parcourir_csv(int cible, char* nom_trouve, size_t taille){
     return n;//cest le nombre de fichier csv quon a
 }
 
-
+//cette fonction elle va nous dire si on peut ouvrir ce fichier ou pas
 static int fichier_lisible(const char* chemin){
     FILE* f = fopen(chemin, "r");
     if (f == NULL)
@@ -94,25 +94,25 @@ int menu_choisir_fichier(char* chemin, size_t taille){
     char nom[256];
 
     printf("\nFichiers trouvés dans %s/ :\n", DOSSIER_DONNEES);
-    int nb = parcourir_csv(0, NULL, 0);
-    if (nb == 0)
+    int nb = parcourir_csv(0, NULL, 0);//on va determiner le nombre de fichier et on va avoir la liberte de choisir quel fichier on voulait tester
+    if (nb == 0)//cest a dire on a aucun fichier quon peut parcourir
         printf("  (aucun fichier .csv)\n");
     printf("  %d. Saisir un autre chemin\n", nb + 1);
     printf("  0. Retour\n");
 
-    int choix = lire_entier("> ", 0, nb + 1);
+    int choix = lire_entier("> ", 0, nb + 1);//on va lire notre choix
     if (choix == 0)
         return 0;
 
-    if (choix <= nb){
+    if (choix <= nb){//on doit retrouver le nom de fichier trouver et on va copier le choix dans le nom
         parcourir_csv(choix, nom, sizeof nom);
-        snprintf(chemin, taille, "%s/%s", DOSSIER_DONNEES, nom);
+        snprintf(chemin, taille, "%s/%s", DOSSIER_DONNEES, nom);//snprintf écrit dans "chemin" sans jamais dépasser "taille" cases(le choix de snprintf parcequon voulait pas afficher mais on voulait stocker le chemin dans chemin pour quon puisse sen servir apres
     } else{
         printf("Chemin du fichier : ");
-        lire_ligne(chemin, taille);
+        lire_ligne(chemin, taille);//cest lutilisateur qui va ecrire son propre chemin
     }
 
-    if (!fichier_lisible(chemin)){
+    if (!fichier_lisible(chemin)){//si on peut pas ouvrir le fichier
         printf("  Impossible d'ouvrir \"%s\".\n", chemin);
         return 0;
     }
