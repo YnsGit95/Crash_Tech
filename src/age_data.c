@@ -167,12 +167,13 @@ int longueur_barre(long valeur, long maxi) {
     return (int)n;
 }
 
-// les deux barres font toujours LARGEUR_BARRE caracteres pour garder les colonnes alignees
+// barre collée au centre (vers la gauche) : espaces puis '#'
 void barre_vers_gauche(int n) {
     repeter(' ', LARGEUR_BARRE - n);
     repeter('#', n);
 }
 
+// barre collée au centre (vers la droite) : '#' puis espaces
 void barre_vers_droite(int n) {
     repeter('#', n);
     repeter(' ', LARGEUR_BARRE - n);
@@ -270,15 +271,15 @@ void afficher_pyramide(Age* tete, Vue vue, int filtre_genre, int filtre_type) {
     afficher_filtres(filtre_genre, filtre_type);
     printf("\n");
 
-    // en-tete : la largeur totale sert ensuite pour les lignes de tirets
-    int largeur_colonne = LARGEUR_BARRE + 8;   // barre + pourcentage
+    // largeur d'une colonne de barre + pourcentage (" 12.34%" = 7 chars + 1 espace)
+    int largeur_colonne = LARGEUR_BARRE + 8;
     int largeur_tableau;
 
     printf("  ");
     if (hommes_a_gauche) {
-        texte_a_droite(noms[G_HOMME], largeur_colonne);
+        texte_a_droite(noms[G_HOMME], largeur_colonne + 1);
         printf(" | AGE ");
-        largeur_tableau = largeur_colonne + 7;
+        largeur_tableau = (largeur_colonne + 1) + 7;
     } else {
         printf("AGE ");
         largeur_tableau = 4;
