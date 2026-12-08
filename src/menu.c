@@ -2,14 +2,14 @@
 #include "utils.h"
 #include <dirent.h>//(opendir,readdir:parcourir le contenu d'un dossier) 
 
-void afficher_titre(const char* titre) {//affichage du titre entre deux lignes
+void afficher_titre(char* titre) {//affichage du titre entre deux lignes
     printf("\n==================================================\n");
     printf("   %s\n", titre);
     printf("==================================================\n");
 }
 
 // lit une ligne au clavier et enlève le '\n' 
-static void lire_ligne(char* buffer, size_t taille){
+void lecture_ligne(char* buffer, size_t taille){
     if (fgets(buffer, (int)taille, stdin) == NULL)//avec fgets on lit toute la ligne(elle renvoie NULL si la est interrompue)
         erreur_fatale("Entrée clavier interrompue");
 
@@ -23,13 +23,13 @@ static void lire_ligne(char* buffer, size_t taille){
     }
 }
 //cette fonction demande un entier entre min et max elle le verifie si cest pas correct elle  redemande jusqua avoir un nombre qui marche bien
-int lire_entier(const char* invite, int min, int max){//invite cest le texte mis avant la saisie 
+int lire_entier(char* invite, int min, int max){//invite cest le texte mis avant la saisie 
     char saisie[64];
     char* fin;//on va verifier la conversion avec cette variable
 
     while (1) {//1 voulait dire vrai
         printf("%s", invite);//on afficher ce qui est avant la saisie et apres on va lire la saisie
-        lire_ligne(saisie, sizeof saisie);
+        lecture_ligne(saisie, sizeof saisie);
 
         long valeur = strtol(saisie, &fin, 10);//le fin nous dit ou on doit sarrete dans ce qui est tape(des la premiere lettre on sarrete)
         if (fin != saisie && *fin == '\0' && valeur >= min && valeur <= max)//tout est bon on renvoie le nombre
@@ -54,14 +54,14 @@ Mode menu_choisir_mode(){//notre menu principal
     }
 }
 
-static int est_un_csv(const char* nom){//on va voir si cest un csv ou pas
+int est_un_csv(char* nom){//on va voir si cest un csv ou pas
     size_t lg = strlen(nom);
     return lg > 4 && strcmp(nom + lg - 4, ".csv") == 0;//le  nom doit avoir plus de 4caractere(car ".csv") avec lg cest le nombre de cractere dans toute la ligne on enlere celui de"csv.c"
 }
 
 //affiche les .csv du dossier data/ numérotés à partir de 1 et renvoie leur nombre
  //Si "cible" vaut un numéro elle copie le nom correspondant dans "nom_trouve" 
-static int parcourir_csv(int cible, char* nom_trouve, size_t taille){
+int parcourir_csv(int cible, char* nom_trouve, size_t taille){
     DIR* dossier = opendir(DOSSIER_DONNEES);//dossier donnee cest le data 
     if (dossier == NULL)//elle renvoie null si le dossier nexiste pas
         return 0;
@@ -82,7 +82,7 @@ static int parcourir_csv(int cible, char* nom_trouve, size_t taille){
 }
 
 //cette fonction elle va nous dire si on peut ouvrir ce fichier ou pas
-static int fichier_lisible(const char* chemin){
+int fichier_lisible(char* chemin){
     FILE* f = fopen(chemin, "r");
     if (f == NULL)
         return 0;
@@ -109,7 +109,7 @@ int menu_choisir_fichier(char* chemin, size_t taille){
         snprintf(chemin, taille, "%s/%s", DOSSIER_DONNEES, nom);//snprintf écrit dans "chemin" sans jamais dépasser "taille" cases(le choix de snprintf parcequon voulait pas afficher mais on voulait stocker le chemin dans chemin pour quon puisse sen servir apres
     } else{
         printf("Chemin du fichier : ");
-        lire_ligne(chemin, taille);//cest lutilisateur qui va ecrire son propre chemin
+        lecture_ligne(chemin, taille);//cest lutilisateur qui va ecrire son propre chemin
     }
 
     if (!fichier_lisible(chemin)){//si on peut pas ouvrir le fichier
