@@ -5,7 +5,7 @@
 #include "crash_data.h"
 
 // Les modes sont branchés ici au fur et à mesure
-void lancer_mode(Mode mode, const char* chemin){//moode cest le mode demande et chemin cest la data
+void lancer_mode(Mode mode, char* chemin){//moode cest le mode demande et chemin cest la data
     switch (mode) {//on a nos trois modes
         case MODE_YEAR:
             lancer_year_data(chemin);
