@@ -1,94 +1,394 @@
-#include "year_data.h"
-#include "csv.h"
+#include "age_data.h"
 #include "menu.h"
-//pour le year data on voulait avoir les stats par annees ou Les compteurs sont rangés dans un TABLEAU STATIQUE de 20 cases avec une case par anneee
- 
-void initialiser_stats(StatAnnee tab[]){//on va mettre tous les stats a 0
- for (int i = 0; i < NB_ANNEES; i++) {
-        tab[i].nb_accidents = 0;
-        tab[i].nb_indemnes = 0;
-        tab[i].nb_tues = 0;
-        tab[i].nb_graves = 0;
-        tab[i].nb_legers = 0;
+#include "utils.h"
+
+char* NOMS_GENRE[3] = { "HOMMES", "FEMMES", "AUTRE" };
+char* NOMS_TYPE[3]  = { "CONDUCTEURS", "PASSAGERS", "PIETONS" };
+
+
+// ---------- liste chainee ----------
+
+Age* creer_age(int age) {
+    Age* nouveau = malloc(sizeof(Age));
+    if (nouveau == NULL) {
+        erreur_fatale("Allocation mémoire impossible");
+    }
+
+    nouveau->age = age;
+    for (int g = 0; g < 3; g++) {
+        for (int t = 0; t < 3; t++) {
+            nouveau->compte[g][t] = 0;
+        }
+    }
+    nouveau->suivant = NULL;
+    return nouveau;
+}
+
+// la liste reste triee du plus vieux au plus jeune,
+// comme ca la pyramide s'affiche dans l'ordre sans rien trier
+Age* trouver_ou_creer(Age** tete, int age) {
+    Age* precedent = NULL;
+    Age* courant = *tete;
+
+    while (courant != NULL && courant->age > age) {
+        precedent = courant;
+        courant = courant->suivant;
+    }
+
+    if (courant != NULL && courant->age == age) {
+        return courant;
+    }
+
+    // l'age n'existe pas encore : on l'insere entre precedent et courant
+    Age* nouveau = creer_age(age);
+    nouveau->suivant = courant;
+
+    if (precedent == NULL) {
+        *tete = nouveau;
+    } else {
+        precedent->suivant = nouveau;
+    }
+    return nouveau;
+}
+
+void liberer_ages(Age* tete) {
+    while (tete != NULL) {
+        Age* suivant = tete->suivant;   // a recuperer avant le free
+        free(tete);
+        tete = suivant;
     }
 }
-//la on va lire le fichier csv et remplir notre tableau
-unsigned long charger_annees(char* chemin, StatAnnee tab[]){//le chemin cest le dossier a etudier
-    LecteurCsv lecteur;//lecture de notre csv
-    LigneCsv ligne;//la ligne est decoupe  en case 
-    unsigned long hors_periode = 0;//les lignes dans lannee nest pas entre 2005 et 2024
-    unsigned long nb_lignes = 0;//ligne lu avec succes
 
-    // accident de la ligne précédente pour savoir quand on passe au suivant 
-    int annee_prec = -1;//-1 parcequil nexiste pas encore une ligne precedente
-    char id_prec[TAILLE_ID_COLLISION] = "";//texte vide au depart(puisquon a pas encore parcourue une ligne)
 
-    csv_ouvrir(&lecteur, chemin);//on ouvre notre fichier chemin 
-   //le csv suivante nous renvoie 1 si la ligne est bien valide 0sinon
-    while (csv_suivante(&lecteur, &ligne)){
-        nb_lignes++;
-      
-        if (ligne.annee < ANNEE_MIN || ligne.annee > ANNEE_MAX){//anee hors la periode donnee 
-            hors_periode++;
-            continue;
-        }
-        StatAnnee* s = &tab[ligne.annee - ANNEE_MIN];//s pointe sur la case de l'année lue(puisque nootre tableau est entre 0 et 20
+// ---------- lecture du fichier ----------
 
-        //une ligne=une victime. Les victimes d'un même accident se suivent donc un nouvel accident commence quand l'année ou l'id change.
-        if (ligne.annee != annee_prec || strcmp(ligne.collision_id, id_prec) != 0) {
-            s->nb_accidents++;//on a un nouveau accident
-            annee_prec = ligne.annee;//on retient cet accident
-            strcpy(id_prec, ligne.collision_id);//pour la comparaison avec la ligne suivante
-        }
+long charger_ages(char* chemin, Age** tete) {
+    LecteurCsv lecteur;
+    LigneCsv ligne;
+    long comptees = 0;
+    long ignorees = 0;
 
-        switch (ligne.gravite) {
-            case 1: s->nb_indemnes++; break;//1:cest un indemne 
-            case 2: s->nb_tues++;     break;//2:cest un tué
-            case 3: s->nb_graves++;   break;//3:blesse grave
-            case 4: s->nb_legers++;   break;//4:blesse leger
-            default: break;           //gravité inconnue:on ne la compte pas 
+    csv_ouvrir(&lecteur, chemin);
+
+    while (csv_suivante(&lecteur, &ligne)) {
+        int age = ligne.annee - ligne.annee_naissance;
+
+        // sans age ou sans type, la victime ne peut pas aller dans la pyramide
+        int valide = 1;
+        if (ligne.annee < ANNEE_MIN || ligne.annee > ANNEE_MAX) valide = 0;
+        if (ligne.annee_naissance <= 0) valide = 0;
+        if (age < 0 || age > AGE_MAX) valide = 0;
+        if (ligne.type < 1 || ligne.type > 3) valide = 0;
+
+        if (valide == 0) {
+            ignorees++;
+        } else {
+            int g;
+            if (ligne.genre == 1) {
+                g = G_HOMME;
+            } else if (ligne.genre == 2) {
+                g = G_FEMME;
+            } else {
+                g = G_AUTRE;
+            }
+
+            int t = ligne.type - 1;   // le fichier commence a 1, le tableau a 0
+
+            Age* a = trouver_ou_creer(tete, age);
+            a->compte[g][t]++;
+            comptees++;
         }
     }
 
-    printf("%lu lignes valides,%lu lignes ignorées(mal formées)\n",nb_lignes,lecteur.nb_ignorees);//resumé de la lecture.note:"nb_lignes"inclut les lignes hors période(2005-2024)
+    printf("  %ld victimes comptées, %ld ignorées (pas d'âge ou de type utilisable)\n",
+           comptees, ignorees);
+    printf("  %lu lignes du fichier mal formées\n", lecteur.nb_ignorees);
     csv_fermer(&lecteur);
-    return hors_periode;
+    return comptees;
 }
 
-//la on va afficher les statistiques dune annee
-void afficher_annee(StatAnnee* s, int annee){//avec s cest le compteur de cet annee et lannee utilise ici juste pour laffichage
-    unsigned int nb_victimes = s->nb_indemnes + s->nb_tues + s->nb_graves + s->nb_legers;
 
-    afficher_titre("YEAR_DATA");
-    printf("  Année %d\n\n", annee);
-    printf("  Accidents          : %u\n", s->nb_accidents);//pour le u cest a dire un entier unsigned(entier positif)
-    printf("  Victimes           : %u\n", nb_victimes);
-    printf("    - tués           : %u\n", s->nb_tues);
-    printf("    - blessés graves : %u\n", s->nb_graves);
-    printf("    - blessés légers : %u\n", s->nb_legers);
-    printf("    - indemnes       : %u\n", s->nb_indemnes);
+// ---------- calculs ----------
+
+// additionne les cases du tableau qui passent les deux filtres
+long compter(Age* a, int genre, int type) {
+    long total = 0;
+
+    for (int g = 0; g < 3; g++) {
+        for (int t = 0; t < 3; t++) {
+            int bon_genre = (genre == TOUS || genre == g);
+            int bon_type = (type == TOUS || type == t);
+            if (bon_genre && bon_type) {
+                total = total + a->compte[g][t];
+            }
+        }
+    }
+    return total;
 }
 
-//ici on charge le fichier puis laisse l'utilisateur consulter les années
-void lancer_year_data(char* chemin){
-    StatAnnee tab[NB_ANNEES];//notre tableau avec 20 case une pour chaque annee    
-    int annee;//cest lannee demande par lutilisateur
+// une colonne disparait si le filtre de son propre axe l'exclut
+int colonne_active(Vue vue, int c, int filtre_genre, int filtre_type) {
+    int filtre;
+    if (vue == VUE_GENRE) {
+        filtre = filtre_genre;
+    } else {
+        filtre = filtre_type;
+    }
+    return (filtre == TOUS || filtre == c);
+}
 
-    initialiser_stats(tab);//on les remet tous a zero
-   //lire le fichier et remplir le tableau
-    printf("\nChargement de %s ...\n", chemin);//chemin cest le fichier que lutilisateur a choisi pour tester
-    unsigned long hors_periode = charger_annees(chemin, tab);
-    if (hors_periode > 0)
-        printf("%lu lignes hors de la période %d-%d(ignorées)\n", hors_periode, ANNEE_MIN, ANNEE_MAX);
+// le contenu d'une colonne tient compte du filtre de l'autre axe
+long valeur_colonne(Age* a, Vue vue, int c, int filtre_genre, int filtre_type) {
+    if (vue == VUE_GENRE) {
+        return compter(a, c, filtre_type);
+    } else {
+        return compter(a, filtre_genre, c);
+    }
+}
 
-    do{//boucle pour consulter une annee on refait tans que lutilisateur ne tape pas 0
-        printf("\nDe quelle année voulez-vous voir les statistiques?(%d-%d, 0 pour revenir)\n",ANNEE_MIN, ANNEE_MAX);//le point dinterrogation appartient a la question
-        annee = lire_entier("> ", 0, ANNEE_MAX);//lit le nombre donne et redemande si il nest pas valide
 
-        if(annee != 0 && annee < ANNEE_MIN)
-            printf("Pas de données avant %d.\n", ANNEE_MIN);
-        else if(annee != 0)
-            afficher_annee(&tab[annee - ANNEE_MIN], annee);
-    } while(annee != 0);
+// ---------- affichage ----------
 
+void repeter(char c, int n) {
+    for (int i = 0; i < n; i++) {
+        printf("%c", c);
+    }
+}
+
+// la plus grande valeur du tableau prend toute la largeur
+int longueur_barre(long valeur, long maxi) {
+    if (maxi == 0) {
+        return 0;
+    }
+    long n = (valeur * (long)LARGEUR_BARRE) / maxi;
+    if (n == 0 && valeur > 0) {
+        n = 1;   // sinon les toutes petites valeurs disparaissent
+    }
+    return (int)n;
+}
+
+// les deux barres font toujours LARGEUR_BARRE caracteres pour garder les colonnes alignees
+void barre_vers_gauche(int n) {
+    repeter(' ', LARGEUR_BARRE - n);
+    repeter('#', n);
+}
+
+void barre_vers_droite(int n) {
+    repeter('#', n);
+    repeter(' ', LARGEUR_BARRE - n);
+}
+
+void texte_a_gauche(char* texte, int largeur) {
+    printf("%s", texte);
+    int reste = largeur - (int)strlen(texte);
+    if (reste > 0) {
+        repeter(' ', reste);
+    }
+}
+
+void texte_a_droite(char* texte, int largeur) {
+    int reste = largeur - (int)strlen(texte);
+    if (reste > 0) {
+        repeter(' ', reste);
+    }
+    printf("%s", texte);
+}
+
+void afficher_filtres(int filtre_genre, int filtre_type) {
+    char* genres[3] = { "hommes", "femmes", "autre" };
+    char* types[3] = { "conducteurs", "passagers", "piétons" };
+
+    printf("genre = ");
+    if (filtre_genre == TOUS) {
+        printf("tous");
+    } else {
+        printf("%s", genres[filtre_genre]);
+    }
+
+    printf(", type = ");
+    if (filtre_type == TOUS) {
+        printf("tous");
+    } else {
+        printf("%s", types[filtre_type]);
+    }
+    printf("\n");
+}
+
+
+void afficher_pyramide(Age* tete, Vue vue, int filtre_genre, int filtre_type) {
+    long totaux[3] = { 0, 0, 0 };
+    long total = 0;
+    long maxi = 0;
+
+    char** noms;
+    if (vue == VUE_GENRE) {
+        noms = NOMS_GENRE;
+    } else {
+        noms = NOMS_TYPE;
+    }
+
+    // premier passage : il faut le total pour les pourcentages
+    // et la plus grande valeur pour l'echelle des barres
+    Age* a = tete;
+    while (a != NULL) {
+        for (int c = 0; c < 3; c++) {
+            if (colonne_active(vue, c, filtre_genre, filtre_type)) {
+                long v = valeur_colonne(a, vue, c, filtre_genre, filtre_type);
+                totaux[c] = totaux[c] + v;
+                if (v > maxi) {
+                    maxi = v;
+                }
+            }
+        }
+        a = a->suivant;
+    }
+    total = totaux[0] + totaux[1] + totaux[2];
+
+    if (total == 0) {
+        printf("\n  Aucune victime pour ces filtres.\n");
+        return;
+    }
+
+    // les hommes a gauche de l'age donnent la forme de pyramide
+    int hommes_a_gauche = 0;
+    if (vue == VUE_GENRE && colonne_active(vue, G_HOMME, filtre_genre, filtre_type)) {
+        hommes_a_gauche = 1;
+    }
+
+    // si les hommes sont deja a gauche, la partie droite commence aux femmes
+    int debut = 0;
+    if (hommes_a_gauche) {
+        debut = 1;
+    }
+
+    if (vue == VUE_GENRE) {
+        afficher_titre("Pyramide des âges par genre");
+    } else {
+        afficher_titre("Pyramide des âges par type");
+    }
+    printf("  Filtres : ");
+    afficher_filtres(filtre_genre, filtre_type);
+    printf("\n");
+
+    // en-tete : la largeur totale sert ensuite pour les lignes de tirets
+    int largeur_colonne = LARGEUR_BARRE + 8;   // barre + pourcentage
+    int largeur_tableau;
+
+    printf("  ");
+    if (hommes_a_gauche) {
+        texte_a_droite(noms[G_HOMME], largeur_colonne);
+        printf(" | AGE ");
+        largeur_tableau = largeur_colonne + 7;
+    } else {
+        printf("AGE ");
+        largeur_tableau = 4;
+    }
+    for (int c = debut; c < 3; c++) {
+        if (colonne_active(vue, c, filtre_genre, filtre_type)) {
+            printf("| ");
+            texte_a_gauche(noms[c], largeur_colonne);
+            printf(" ");
+            largeur_tableau = largeur_tableau + largeur_colonne + 3;
+        }
+    }
+    printf("\n  ");
+    repeter('-', largeur_tableau);
+    printf("\n");
+
+    // second passage : une ligne par age
+    a = tete;
+    while (a != NULL) {
+        long somme = 0;
+        for (int c = 0; c < 3; c++) {
+            if (colonne_active(vue, c, filtre_genre, filtre_type)) {
+                somme = somme + valeur_colonne(a, vue, c, filtre_genre, filtre_type);
+            }
+        }
+
+        // on saute les ages ou personne ne correspond aux filtres
+        if (somme > 0) {
+            if (hommes_a_gauche) {
+                long h = valeur_colonne(a, vue, G_HOMME, filtre_genre, filtre_type);
+                printf("  %6.2f%% ", 100.0 * h / total);
+                barre_vers_gauche(longueur_barre(h, maxi));
+                printf(" | %3d ", a->age);
+            } else {
+                printf("  %3d ", a->age);
+            }
+
+            for (int c = debut; c < 3; c++) {
+                if (colonne_active(vue, c, filtre_genre, filtre_type)) {
+                    long v = valeur_colonne(a, vue, c, filtre_genre, filtre_type);
+                    printf("| ");
+                    barre_vers_droite(longueur_barre(v, maxi));
+                    printf(" %6.2f%% ", 100.0 * v / total);
+                }
+            }
+            printf("\n");
+        }
+
+        a = a->suivant;
+    }
+
+    printf("  ");
+    repeter('-', largeur_tableau);
+    printf("\n  Total : %ld victimes  ", total);
+    for (int c = 0; c < 3; c++) {
+        if (colonne_active(vue, c, filtre_genre, filtre_type)) {
+            printf("  %s %.2f%%", noms[c], 100.0 * totaux[c] / total);
+        }
+    }
+    printf("\n");
+}
+
+
+// ---------- menu ----------
+
+void lancer_age_data(char* chemin) {
+    Age* tete = NULL;
+    int filtre_genre = TOUS;
+    int filtre_type = TOUS;
+    int choix;
+
+    printf("\nChargement de %s ...\n", chemin);
+    if (charger_ages(chemin, &tete) == 0) {
+        printf("  Aucune victime avec un âge utilisable.\n");
+        return;
+    }
+
+    do {
+        printf("\n----- AGE_DATA -----\n");
+        printf("Filtres actuels : ");
+        afficher_filtres(filtre_genre, filtre_type);
+        printf("  1. Statistiques par type de personne (conducteur / passager / piéton)\n");
+        printf("  2. Statistiques par genre (homme / femme / autre)\n");
+        printf("  3. Filtrer sur un genre\n");
+        printf("  4. Filtrer sur un type de personne\n");
+        printf("  5. Enlever les filtres\n");
+        printf("  0. Retour\n");
+        choix = lire_entier("> ", 0, 5);
+
+        // dans les sous-menus, 0 veut dire "tous" : le -1 donne TOUS,
+        // et les autres choix tombent directement sur les bons indices
+        if (choix == 1) {
+            afficher_pyramide(tete, VUE_TYPE, filtre_genre, filtre_type);
+        }
+        else if (choix == 2) {
+            afficher_pyramide(tete, VUE_GENRE, filtre_genre, filtre_type);
+        }
+        else if (choix == 3) {
+            printf("Genre : 0. Tous  1. Hommes  2. Femmes  3. Autre\n");
+            filtre_genre = lire_entier("> ", 0, 3) - 1;
+        }
+        else if (choix == 4) {
+            printf("Type : 0. Tous  1. Conducteurs  2. Passagers  3. Piétons\n");
+            filtre_type = lire_entier("> ", 0, 3) - 1;
+        }
+        else if (choix == 5) {
+            filtre_genre = TOUS;
+            filtre_type = TOUS;
+        }
+    } while (choix != 0);
+
+    liberer_ages(tete);
 }
