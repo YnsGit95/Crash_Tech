@@ -1,4 +1,3 @@
-
 #ifndef CSV_H   // Si CSV_H n'est pas encore défini on le defini juste apres:
 #define CSV_H   //cest la ou on la defini sinon
 
@@ -24,9 +23,16 @@ typedef struct{
     unsigned long nb_ignorees;//numero des lignes invalide
 }LecteurCsv;
 
-int lire_ligne(char *texte,LigneCsv *res);//la fonction:renvoie 1 si la ligne est bonne sinon elle renvoie 0
-void csv_ouvrir(LecteurCsv* lecteur,char* chemin);//pour ouvrir le fichier et met le lecteur a 0(le programme sarrete si le fichier est introuvable)
-int csv_suivante(LecteurCsv* lecteur,LigneCsv* res);//lit la prochaine ligne et la stock dans res si elle est valide(renvoie 1 si une ligne ete  lue 0 si on est a la fin du fichier
-void csv_fermer(LecteurCsv* lecteur);//ferme le fichier et libére la memoire du buffer
+// Parsing des champs et lignes
+int champ_entier(char* champ, int* resultat);
+int champ_entier_optionnel(char* champ, int* resultat);
+int champ_texte(char* champ, char* destination, size_t taille);
+int lire_ligne(char *texte, LigneCsv *res);
+
+// Gestion du fichier CSV
+void csv_ouvrir(LecteurCsv* lecteur, char* chemin);
+void retirer_fin_ligne(char* ligne);
+int csv_suivante(LecteurCsv* lecteur, LigneCsv* res);
+void csv_fermer(LecteurCsv* lecteur);
 
 #endif             
