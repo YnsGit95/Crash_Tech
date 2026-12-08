@@ -1,9 +1,10 @@
 #include "year_data.h"
 #include "csv.h"
 #include "menu.h"
+
 //pour le year data on voulait avoir les stats par annees ou Les compteurs sont rangés dans un TABLEAU STATIQUE de 20 cases avec une case par anneee
  
-static void initialiser_stats(StatAnnee tab[]){//on va mettre tous les stats a 0
+void initialiser_stats(StatAnnee tab[]){//on va mettre tous les stats a 0
  for (int i = 0; i < NB_ANNEES; i++) {
         tab[i].nb_accidents = 0;
         tab[i].nb_indemnes = 0;
@@ -13,7 +14,7 @@ static void initialiser_stats(StatAnnee tab[]){//on va mettre tous les stats a 0
     }
 }
 //la on va lire le fichier csv et remplir notre tableau
-static unsigned long charger_annees(const char* chemin, StatAnnee tab[]){//le chemin cest le dossier a etudier
+unsigned long charger_annees(char* chemin, StatAnnee tab[]){//le chemin cest le dossier a etudier
     LecteurCsv lecteur;//lecture de notre csv
     LigneCsv ligne;//la ligne est decoupe  en case 
     unsigned long hors_periode = 0;//les lignes dans lannee nest pas entre 2005 et 2024
@@ -56,7 +57,7 @@ static unsigned long charger_annees(const char* chemin, StatAnnee tab[]){//le ch
 }
 
 //la on va afficher les statistiques dune annee
-static void afficher_annee(const StatAnnee* s, int annee){//avec s cest le compteur de cet annee et lannee utilise ici juste pour laffichage
+void afficher_annee(StatAnnee* s, int annee){//avec s cest le compteur de cet annee et lannee utilise ici juste pour laffichage
     unsigned int nb_victimes = s->nb_indemnes + s->nb_tues + s->nb_graves + s->nb_legers;
 
     afficher_titre("YEAR_DATA");
@@ -70,7 +71,7 @@ static void afficher_annee(const StatAnnee* s, int annee){//avec s cest le compt
 }
 
 //ici on charge le fichier puis laisse l'utilisateur consulter les années
-void lancer_year_data(const char* chemin){
+void lancer_year_data(char* chemin){
     StatAnnee tab[NB_ANNEES];//notre tableau avec 20 case une pour chaque annee    
     int annee;//cest lannee demande par lutilisateur
 
