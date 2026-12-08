@@ -1,13 +1,15 @@
 #ifndef BIBLIO_H
 #define BIBLIO_H
-//tous les biblio quon a besoin
+
+//tous les biblio dont on a besoin
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <math.h>
 #include <time.h>
 #include <unistd.h>
-//nos canstantes
+
+//nos constantes
 #define ANNEE_MIN 2005
 #define ANNEE_MAX 2024
 #define NB_ANNEES (ANNEE_MAX - ANNEE_MIN + 1)
@@ -46,6 +48,7 @@ typedef struct accident{
     struct accident* fg;
     struct accident* fd;
 }Accident;
+
 //pointeur vers accident
 typedef struct {
     Accident* p;
