@@ -16,6 +16,7 @@ int min3(int a, int b, int c){
     return min2(a, min2(b, c));
 }
 
+// Libère la liste chaînée des victimes d'un véhicule
 void liberer_victimes(Victime *v) {
     while (v != NULL) {
         Victime *s = v->suivant;
@@ -24,6 +25,7 @@ void liberer_victimes(Victime *v) {
     }
 }
 
+// Libère chaque véhicule ainsi que ses victimes
 void liberer_vehicules(Vehicule *v) {
     while (v != NULL) {
         Vehicule *s = v->suivant;
@@ -33,11 +35,13 @@ void liberer_vehicules(Vehicule *v) {
     }
 }
 
+// Libère un nœud accident et tout ce qu'il contient
 void liberer_noeud(pAccident a) {
     liberer_vehicules(a->pVehicule);
     free(a);
 }
 
+// Alloue et initialise un nouveau nœud AVL
 pAccident creer_Arbre(char* cle) {
     pAccident n = malloc(sizeof(Accident));
     if (n == NULL) {
@@ -45,7 +49,7 @@ pAccident creer_Arbre(char* cle) {
         exit(EXIT_FAILURE);
     }
     strncpy(n->cle, cle, sizeof(n->cle) - 1);
-    n->cle[sizeof(n->cle) - 1] = '\0';
+    n->cle[sizeof(n->cle) - 1] = '\0'; // garantit la fin de chaîne
     n->pVehicule = NULL;
     n->equilibre = 0;
     n->fg = NULL;
@@ -63,6 +67,7 @@ pAccident ajouter_Fils_Droit(pAccident a, char* cle) {
     return a->fd;
 }
 
+// Rotation simple à gauche + mise à jour des facteurs d'équilibre (hauteur_droit - hauteur_gauche)
 pAccident Rotation_Gauche(pAccident a) {
     pAccident pivot = a->fd;
     a->fd = pivot->fg;
@@ -74,6 +79,7 @@ pAccident Rotation_Gauche(pAccident a) {
     return pivot;
 }
 
+// Rotation simple à droite + mise à jour des facteurs d'équilibre
 pAccident Rotation_Droite(pAccident a) {
     pAccident pivot = a->fg;
     a->fg = pivot->fd;
@@ -85,16 +91,19 @@ pAccident Rotation_Droite(pAccident a) {
     return pivot;
 }
 
+// Cas zig-zag droite-gauche : redresse d'abord le sous-arbre droit
 pAccident Double_Rotation_Gauche(pAccident a) {
     a->fd = Rotation_Droite(a->fd);
     return Rotation_Gauche(a);
 }
 
+// Cas zig-zag gauche-droite : redresse d'abord le sous-arbre gauche
 pAccident Double_Rotation_Droite(pAccident a) {
     a->fg = Rotation_Gauche(a->fg);
     return Rotation_Droite(a);
 }
 
+// Rééquilibre le nœud si son facteur d'équilibre sort de [-1, 1]
 pAccident equilibrer_AVL(pAccident a) {
     if (a->equilibre >= 2){
         if (a->fd->equilibre >= 0){
@@ -115,6 +124,7 @@ pAccident equilibrer_AVL(pAccident a) {
     return a;
 }
 
+// Insère une clé et met à jour l'équilibre ; *h vaut 1 si la hauteur du sous-arbre a augmenté
 pAccident insertion_AVL(pAccident a, char* cle, int *h) {
     if (a == NULL) {
         *h = 1;
@@ -123,22 +133,24 @@ pAccident insertion_AVL(pAccident a, char* cle, int *h) {
     int cmp = strcmp(cle, a->cle);
     if (cmp < 0) {
         a->fg = insertion_AVL(a->fg, cle, h);
-        *h = -*h;
+        *h = -*h; // insertion à gauche : diminue l'équilibre (hauteur gauche augmente)
     } else if (cmp > 0) {
         a->fd = insertion_AVL(a->fd, cle, h);
     } else {
-        *h = 0;
+        *h = 0; // clé déjà présente : pas de nouvel ajout
         return a;
     }
 
     if (*h != 0) {
         a->equilibre += *h;
         a = equilibrer_AVL(a);
+        // la hauteur globale ne change plus si l'équilibre revient à 0
         *h = (a->equilibre == 0) ? 0 : 1;
     }
     return a;
 }
 
+// Détache et renvoie le plus petit nœud du sous-arbre ; *h indique si la hauteur a diminué
 pAccident supp_Min_AVL(pAccident a, pAccident *min, int *h) {
     if (a->fg == NULL) {
         *min = a;
@@ -147,13 +159,14 @@ pAccident supp_Min_AVL(pAccident a, pAccident *min, int *h) {
     }
     a->fg = supp_Min_AVL(a->fg, min, h);
     if (*h) {
-        a->equilibre += 1;
+        a->equilibre += 1; // branche gauche raccourcie -> équilibre augmente
         a = equilibrer_AVL(a);
         *h = (a->equilibre == 0) ? 1 : 0;
     }
     return a;
 }
 
+// Supprime un nœud par clé et rééquilibre si nécessaire (*h = 1 si la hauteur a diminué)
 pAccident supp_AVL(pAccident a, char* cle, int *h) {
     if (a == NULL){
         *h = 0;
@@ -176,6 +189,7 @@ pAccident supp_AVL(pAccident a, char* cle, int *h) {
             *h = (a->equilibre == 0) ? 1 : 0;
         }
     } else {
+        // Nœud trouvé : cas 0 ou 1 fils
         if (a->fg == NULL) {
             pAccident tmp = a->fd;
             liberer_noeud(a);
@@ -188,6 +202,7 @@ pAccident supp_AVL(pAccident a, char* cle, int *h) {
             *h = 1;
             return tmp;
         }
+        // Cas 2 fils : on remplace par le plus petit élément du sous-arbre droit
         pAccident m;
         pAccident nouveauDroit = supp_Min_AVL(a->fd, &m, h);
         m->fg = a->fg;
@@ -204,6 +219,7 @@ pAccident supp_AVL(pAccident a, char* cle, int *h) {
     return a;
 }
 
+// Recherche itérative dans l'arbre (plus léger en pile que la récursion)
 pAccident rechercher_AVL(pAccident a, char* cle) {
     while (a != NULL) {
         int cmp = strcmp(cle, a->cle);
@@ -215,6 +231,7 @@ pAccident rechercher_AVL(pAccident a, char* cle) {
     return NULL;
 }
 
+// Parcours postfixe pour libérer tout l'arbre sans perdre les fils
 void liberer_AVL(pAccident a) {
     if (a == NULL) return;
     liberer_AVL(a->fg);
