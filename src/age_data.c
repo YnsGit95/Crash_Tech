@@ -2,10 +2,6 @@
 #include "menu.h"
 #include "utils.h"
 
-char* NOMS_GENRE[3] = { "HOMMES", "FEMMES", "AUTRE" };
-char* NOMS_TYPE[3]  = { "CONDUCTEURS", "PASSAGERS", "PIETONS" };
-
-
 // ---------- liste chainee ----------
 
 Age* creer_age(int age) {
@@ -220,7 +216,10 @@ void afficher_pyramide(Age* tete, Vue vue, int filtre_genre, int filtre_type) {
     long totaux[3] = { 0, 0, 0 };
     long total = 0;
     long maxi = 0;
-
+    
+    char* noms_genre[3] = { "HOMMES", "FEMMES", "AUTRE" };
+    char* noms_type[3]  = { "CONDUCTEURS", "PASSAGERS", "PIETONS" };
+    
     char** noms;
     if (vue == VUE_GENRE) {
         noms = NOMS_GENRE;
