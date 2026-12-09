@@ -58,12 +58,12 @@
 
 
 a faire : 
-- revoir memoire
-- revoir securité code 
-- transformer le tableau en pyramide dans age_data
-- revoir l'affichage des resultats dans les deux autres fonctions
-- revoir la syntaxe
-- revoir les commentaires
-- README
-- PDF
-- relire 
+- revoir memoire (fct UNIX valgrind ou qqch comme ca) YANIS
+- revoir securité code AMIR
+- transformer le tableau en pyramide dans age_data LUCIEN
+- revoir l'affichage des resultats dans les deux autres fonctions LUCIEN
+- revoir la syntaxe YANIS
+- revoir les commentaires AMIR
+- README LUCIEN
+- PDF LUCIEN
+- relire TOUS
