@@ -2,7 +2,7 @@
 #define YEAR_DATA_H
 
 #include "biblio.h"
-
+//Les compteurs d'une seule année. Chaque case est un compteur qui démarre a 0 et qu'on augmente de 1 a chaque victime ou accident lu.
 typedef struct{
     unsigned int nb_accidents;
     unsigned int nb_indemnes;
@@ -21,6 +21,6 @@ unsigned long charger_annees(char* chemin, StatAnnee tab[]);
 void afficher_annee(StatAnnee* s, int annee);
 
 // Menu
-void lancer_year_data(char* chemin);
+void lancer_year_data(char* chemin);///cette fonction charge le fichier chemin et laisse lutilisateur consulter les states par année
 
 #endif
