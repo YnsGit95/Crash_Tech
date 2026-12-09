@@ -42,18 +42,18 @@ Age* trouver_ou_creer(Age** tete, int age){
     // l'age n'existe pas encore : on l'insere entre precedent et courant
     Age* nouveau = creer_age(age);
     nouveau->suivant = courant;
-
-    if (precedent == NULL) {
-        *tete = nouveau;
+   // insertion en tête de liste (liste vide ou âge le plus grand)
+    if (precedent ==NULL){
+        *tete =nouveau;
     } else {
-        precedent->suivant = nouveau;
+        precedent->suivant =nouveau;
     }
     return nouveau;
 }
 
 void liberer_ages(Age* tete){
     while (tete != NULL){
-        Age* suivant = tete->suivant;   // a recuperer avant le free
+        Age* suivant = tete->suivant; //on le recuperer avant le free
         free(tete);
         tete =suivant;
     }
@@ -61,16 +61,16 @@ void liberer_ages(Age* tete){
 
 
 // ---------- lecture du fichier ----------
-
+//on va Lire tout le CSV et remplit la liste chaînée *tete et retourne le nombre de victimes réellement comptées
 long charger_ages(char* chemin, Age** tete) {
     LecteurCsv lecteur;
     LigneCsv ligne;
-    long comptees = 0;
-    long ignorees = 0;
+    long comptees = 0;//victimes ajoutées à la pyramide
+    long ignorees = 0;//lignes bien formées mais inutilisables ici
 
     csv_ouvrir(&lecteur, chemin);
 
-    while (csv_suivante(&lecteur, &ligne)) {
+    while (csv_suivante(&lecteur, &ligne)){
         int age = ligne.annee - ligne.annee_naissance;
 
         // sans age ou sans type, la victime ne peut pas aller dans la pyramide
@@ -92,15 +92,15 @@ long charger_ages(char* chemin, Age** tete) {
                 g = G_AUTRE;
             }
 
-            int t = ligne.type - 1;   // le fichier commence a 1, le tableau a 0
+            int t=ligne.type - 1;//le fichier commence a 1,le tableau a 0
 
-            Age* a = trouver_ou_creer(tete, age);
+            Age* a =trouver_ou_creer(tete, age);
             a->compte[g][t]++;
             comptees++;
         }
     }
-
-    printf("  %ld victimes comptées, %ld ignorées (pas d'âge ou de type utilisable)\n",
+//le bilan de chargement:
+    printf("%ld victimes comptées, %ld ignorées (pas d'âge ou de type utilisable)\n",
            comptees, ignorees);
     printf("  %lu lignes du fichier mal formées\n", lecteur.nb_ignorees);
     csv_fermer(&lecteur);
@@ -111,12 +111,12 @@ long charger_ages(char* chemin, Age** tete) {
 // ---------- calculs ----------
 
 // additionne les cases du tableau qui passent les deux filtres
-long compter(Age* a, int genre, int type) {
+long compter(Age* a, int genre, int type){
     long total = 0;
 
     for (int g = 0; g < 3; g++) {
         for (int t = 0; t < 3; t++) {
-            int bon_genre = (genre == TOUS || genre == g);
+            int bon_genre = (genre == TOUS || genre == g);//genre ou type valant TOUS= pas de filtre sur cet axe
             int bon_type = (type == TOUS || type == t);
             if (bon_genre && bon_type) {
                 total = total + a->compte[g][t];
@@ -126,54 +126,54 @@ long compter(Age* a, int genre, int type) {
     return total;
 }
 
-// une colonne disparait si le filtre de son propre axe l'exclut
+// une colonne disparait si le filtre de son propre axe l'exclut(nest pasa valide)
 int colonne_active(Vue vue, int c, int filtre_genre, int filtre_type) {
     int filtre;
-    if (vue == VUE_GENRE) {
-        filtre = filtre_genre;
-    } else {
-        filtre = filtre_type;
+    if (vue == VUE_GENRE){
+        filtre =filtre_genre;
+    } else{
+        filtre =filtre_type;
     }
     return (filtre == TOUS || filtre == c);
 }
 
 // le contenu d'une colonne tient compte du filtre de l'autre axe
 long valeur_colonne(Age* a, Vue vue, int c, int filtre_genre, int filtre_type) {
-    if (vue == VUE_GENRE) {
-        return compter(a, c, filtre_type);
-    } else {
-        return compter(a, filtre_genre, c);
+    if (vue ==VUE_GENRE){// colonne=un type donc on filtre sur le genre
+        return compter(a, c,filtre_type);
+    } else{//sinon on filtre selon le type
+        return compter(a,filtre_genre,c);
     }
 }
 
 
 // ---------- affichage ----------
 
-void repeter(char c, int n) {
+void repeter(char c, int n){
     for (int i = 0; i < n; i++) {
         printf("%c", c);
     }
 }
-
+//Convertit une valeur en longueur de barre (0 à LARGEUR_BARRE) par règle de trois par rapport à la valeur maximale
 // la plus grande valeur du tableau prend toute la largeur
-int longueur_barre(long valeur, long maxi) {
+int longueur_barre(long valeur, long maxi){//on a choisi long pour eviter tout depassement de nombre
     if (maxi == 0) {
         return 0;
     }
-    long n = (valeur * (long)LARGEUR_BARRE) / maxi;
+    long n = (valeur * (long)LARGEUR_BARRE)/maxi;
     if (n == 0 && valeur > 0) {
-        n = 1;   // sinon les toutes petites valeurs disparaissent
+        n = 1;//sinon les toutes petites valeurs disparaissent
     }
-    return (int)n;
+    return (int)n;//on la force pour quelle soit un int
 }
 
-// barre collée au centre (vers la gauche) : espaces puis '#'
-void barre_vers_gauche(int n) {
+// barre collée au centre(vers la gauche):espaces puis '#'
+void barre_vers_gauche(int n){
     repeter(' ', LARGEUR_BARRE - n);
     repeter('#', n);
 }
 
-// barre collée au centre (vers la droite) : '#' puis espaces
+// barre collée au centre(vers la droite):'#' puis espaces
 void barre_vers_droite(int n) {
     repeter('#', n);
     repeter(' ', LARGEUR_BARRE - n);
