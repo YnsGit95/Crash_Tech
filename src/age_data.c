@@ -222,9 +222,9 @@ void afficher_pyramide(Age* tete, Vue vue, int filtre_genre, int filtre_type) {
     
     char** noms;
     if (vue == VUE_GENRE) {
-        noms = nom_genre;
+        noms = noms_genre;
     } else {
-        noms = nom_type;
+        noms = noms_type;
     }
 
     // premier passage : il faut le total pour les pourcentages
