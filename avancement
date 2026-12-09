@@ -24,8 +24,17 @@
 on a verifie on est ou on a fait quoi, et la probleme cest quon a trouve quon est en retard par rapport a lavancement du temps on na ni termine notre make file ni les avl ni rien dcp on a essaye a commence petit a petit ensemble 
 sans vraiment dire qui va faire quoi on a juste avanceensemble on se met sur un appel en travaille on bosse sur une partie on la termine on passe a la prochaine mais apres ya un probleme cest que
 a chaque fois on termine une partie on trouve que ya un probleme dans la partie avant donc on a bien choisi de tous terminer et apres on revoit les problemes de chaque partis on a bien terminer year data dans ceètte 
-semaine avec bien sur tous ces fichiers .h
+semaine avec bien sur tous ces fichiers .h.Et aussi la faute quand a fait cest quon a commence les .c meme avant de terminer les .h et la on a trouver des difficulte pour continuer a avancer et comme ca on a termine n laz semaine avec tant de probleme.
     
+-3eme semaine :on est parti avec plein de probleme de repartition de probleme de code donc on a bien fait notre make file (on a fait pas mal de recherche pour pouvoir faire et comprendre le make file(on a fait un de recherche sur les commandes de shell)
+puisque yanis et lucien ils lont deja fait donc amir il doit se ratrapper en shell .
+apres quon a terminer le make file on est passere a faire le age data donc on a bien compris le sujet  de  cette partie on est partie a sa .h n mis les fonctions quil faut et apres on a commence le age data .c et cest amir qui a commence a code ces fonctions et  appres yanis il a repris et 
+et a teerminer cette partie.
+lucien il a commencer les avl (il a eu un petit probleme sur la comprehension de sujet de cette partie)
+mais avec tous ca on a commisq une grosse faute on est partie pour un menu qui fait gerer  les trois parti mais apres lucien il a dit quon peut pas faire ca donc on a eu des doutes sur la maniere avec la quelle on peut gere
+notre projet donc on a demande a notre charge de td elle nous a dit quon peut le faire et ca un plus en fait 
+
+/->yanis il a decide de partir pour les deux choix il a dit on va faire le menu soit avec un menu guide sans on compile directement la partie quon a besoin et en plus il la code 
 
 
 
