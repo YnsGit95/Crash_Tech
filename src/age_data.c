@@ -26,16 +26,16 @@ Age* creer_age(int age) {
 
 // la liste reste triee du plus vieux au plus jeune,
 // comme ca la pyramide s'affiche dans l'ordre sans rien trier
-Age* trouver_ou_creer(Age** tete, int age) {
+Age* trouver_ou_creer(Age** tete, int age){
     Age* precedent = NULL;
     Age* courant = *tete;
 
-    while (courant != NULL && courant->age > age) {
-        precedent = courant;
-        courant = courant->suivant;
+    while(courant!= NULL && courant->age >age){
+        precedent=courant;
+        courant=courant->suivant;
     }
 
-    if (courant != NULL && courant->age == age) {
+    if (courant!= NULL && courant->age ==age){
         return courant;
     }
 
@@ -51,11 +51,11 @@ Age* trouver_ou_creer(Age** tete, int age) {
     return nouveau;
 }
 
-void liberer_ages(Age* tete) {
-    while (tete != NULL) {
+void liberer_ages(Age* tete){
+    while (tete != NULL){
         Age* suivant = tete->suivant;   // a recuperer avant le free
         free(tete);
-        tete = suivant;
+        tete =suivant;
     }
 }
 
