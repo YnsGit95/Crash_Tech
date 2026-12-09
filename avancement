@@ -7,12 +7,12 @@
              -le main dans year data
              -faire le plan des fonctions qu'il faut faire dans year data
 
-    +amir : lecture de fichier csv .comment on l'a fait? on a decoupe dune ligne en 9 colonnes 
+    +amir : -lecture de fichier csv .comment on l'a fait? on a decoupe dune ligne en 9 colonnes 
+           -faire le fichier .csv sa lecture (il la trouve facile en premier vu mais apres il a trouve des problemes de structurations(comment il doit le faire)les fonctions a mettre )
 
 
-
-    +yanis: Réalisé un menu global pour Crash_Tech (menu.h/menu.c) pour facilité les commandes longues ON PEUT TJRS LANCER AVEC LES COMMANDES DE BASE, j'ai du crée un dossier data ou l'on stockera nos .csv pour les test et j'ai commencer à bosser sur le makefile.
-
+    +yanis: -réalisé un menu global pour Crash_Tech (menu.h/menu.c) pour facilité les commandes longues ON PEUT TJRS LANCER AVEC LES COMMANDES DE BASE, a du crée un dossier data ou l'on stockera nos .csv pour les test et j'ai commencer à bosser sur le makefile.
+           -le menu cest bien realise avec menu.h et .c et aussi un make file provisoire pour avoir la vision comment ca doit marcher mais apres on a rencontre un probleme a ce niveau..(excactement en 2eme semaine)
 
 
    +problemes rencontres:-il manque un makefile pour separer les fichier (les fonctions et le main)
