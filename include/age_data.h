@@ -29,7 +29,7 @@ typedef struct age{
 
 //ce qu'on met en colonnes dans le tableau
 typedef enum{
-    VUE_GENRE//hommes,femmes,autre
+    VUE_GENRE,//hommes,femmes,autre
     VUE_TYPE //conducteurs,passagers,pietons
 } Vue;
 
