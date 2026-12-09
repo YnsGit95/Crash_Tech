@@ -95,7 +95,7 @@ Lors de l'exécution, l'utilisateur doit obligatoirement indiquer le type de tra
 
 - **Validation des arguments :** En cas de commande incorrecte, incomplète ou de fichier introuvable, le programme affiche un message d'erreur explicite et s'arrête proprement.
 - **Gestion de la mémoire :** Optimisation de l'empreinte mémoire des structures et libération systématique de toutes les allocations dynamiques avant la fin d'exécution.
-- **Architecture modulaire :** Code découpé en plusieurs fichiers `.h` et `.c`, indenté et commenté, garanti sans fuite mémoire ni erreur de segmentation (`segmentation fault`).
+- **Architecture modulaire :** Le code découpé en plusieurs fichiers `.h` et `.c`, indenté et commenté, garanti sans erreur de segmentation (`segmentation fault`).
 
 ---
 
