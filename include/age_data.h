@@ -7,12 +7,12 @@
 #define AGE_MAX 120
 #define LARGEUR_BARRE 20
 
-// lignes du tableau compte
+//lignes du tableau compte
 #define G_HOMME 0
 #define G_FEMME 1
 #define G_AUTRE 2
 
-// colonnes du tableau compte
+//colonnes du tableau compte
 #define T_CONDUCTEUR 0
 #define T_PASSAGER   1
 #define T_PIETON     2
