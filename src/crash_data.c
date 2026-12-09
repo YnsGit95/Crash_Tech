@@ -1,11 +1,60 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <ctype.h>
+
 #include "crash_data.h"
 #include "avl.h"
 #include "menu.h"
 #include "utils.h"
 
-// construit la cle unique : annee sur 4 chiffres + collision_id (ex: 200500000001)
+// nombre de chiffres d'un collision_id apres completion par des zeros (ex: 00000001)
+#ifndef LONGUEUR_ID_COLLISION
+#define LONGUEUR_ID_COLLISION 8
+#endif
+
+// complete un id numerique avec des zeros a gauche : "1" -> "00000001"
+// un id non numerique ou deja trop long est recopie tel quel
+static void normaliser_id_collision(const char* src, char* dest, size_t taille) {
+    size_t len = strlen(src);
+    int numerique = (len > 0);
+
+    for (size_t i = 0; i < len; i++) {
+        if (!isdigit((unsigned char)src[i])) {
+            numerique = 0;
+            break;
+        }
+    }
+
+    if (numerique && len <= LONGUEUR_ID_COLLISION && taille > LONGUEUR_ID_COLLISION) {
+        size_t zeros = LONGUEUR_ID_COLLISION - len;
+        memset(dest, '0', zeros);
+        memcpy(dest + zeros, src, len);
+        dest[LONGUEUR_ID_COLLISION] = '\0';
+    } else {
+        snprintf(dest, taille, "%s", src);
+    }
+}
+
+// verifie qu'une saisie utilisateur est un id valide : 1 a 8 chiffres
+static int id_saisie_valide(const char* s) {
+    size_t len = strlen(s);
+    if (len == 0 || len > LONGUEUR_ID_COLLISION) {
+        return 0;
+    }
+    for (size_t i = 0; i < len; i++) {
+        if (!isdigit((unsigned char)s[i])) {
+            return 0;
+        }
+    }
+    return 1;
+}
+
+// construit la cle unique : annee sur 4 chiffres + collision_id sur 8 chiffres (ex: 200500000001)
 void fabriquer_cle_crash(char* dest, int taille_dest, int annee, char* id_collision) {
-    snprintf(dest, (size_t)taille_dest, "%04d%s", annee, id_collision);
+    char id_norm[TAILLE_ID_COLLISION > 16 ? TAILLE_ID_COLLISION : 16];
+    normaliser_id_collision(id_collision, id_norm, sizeof(id_norm));
+    snprintf(dest, (size_t)taille_dest, "%04d%s", annee, id_norm);
 }
 
 // cree un maillon victime avec toutes les infos de biblio.h
@@ -148,7 +197,7 @@ unsigned long charger_crashs(char* chemin, pAccident* racine) {
 void lancer_crash_data(char* chemin) {
     pAccident racine = NULL;
     int annee;
-    char id_recherche[TAILLE_ID_COLLISION];
+    char saisie[64];
 
     printf("\nChargement de %s ...\n", chemin);
     charger_crashs(chemin, &racine);
@@ -158,19 +207,42 @@ void lancer_crash_data(char* chemin) {
                ANNEE_MIN, ANNEE_MAX);
         annee = lire_entier("> ", 0, ANNEE_MAX);
 
-        if (annee != 0) {
-            printf("Entrez le collision_id de l'accident :\n> ");
-            if (scanf("%8s", id_recherche) == 1) {
-                int c;
-                while ((c = getchar()) != '\n' && c != EOF) {
-                }
+        if (annee == 0) {
+            break;
+        }
 
-                pAccident trouve = rechercher_accident_crash(racine, annee, id_recherche);
-                afficher_crash(trouve);
-            } else {
-                printf("  Saisie invalide.\n");
+        // annee hors plage : on refuse et on redemande
+        if (annee < ANNEE_MIN || annee > ANNEE_MAX) {
+            printf("  Annee invalide : elle doit etre comprise entre %d et %d.\n",
+                   ANNEE_MIN, ANNEE_MAX);
+            continue;
+        }
+
+        printf("Entrez le collision_id de l'accident (1 a %d chiffres, ex: 1 = %0*d) :\n> ",
+               LONGUEUR_ID_COLLISION, LONGUEUR_ID_COLLISION, 1);
+
+        if (fgets(saisie, sizeof(saisie), stdin) == NULL) {
+            break; // fin de saisie (Ctrl+D)
+        }
+
+        // si la ligne est trop longue, on vide le reste du buffer
+        size_t len = strlen(saisie);
+        if (len > 0 && saisie[len - 1] == '\n') {
+            saisie[len - 1] = '\0';
+        } else {
+            int c;
+            while ((c = getchar()) != '\n' && c != EOF) {
             }
         }
+
+        if (!id_saisie_valide(saisie)) {
+            printf("  Identifiant invalide : %d chiffres maximum, chiffres uniquement.\n",
+                   LONGUEUR_ID_COLLISION);
+            continue;
+        }
+
+        pAccident trouve = rechercher_accident_crash(racine, annee, saisie);
+        afficher_crash(trouve);
     } while (annee != 0);
 
     liberer_AVL(racine);
