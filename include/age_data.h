@@ -35,7 +35,7 @@ typedef enum{
 
 // Liste chaînée
 Age* creer_age(int age);
-Age* trouver_ou_creer(Age** tete, int age)//cherche le chainon de cet age sil existe sinon il le cree
+Age* trouver_ou_creer(Age** tete, int age);//cherche le chainon de cet age sil existe sinon il le cree
 void liberer_ages(Age* tete);//liberer toute la memoire de la liste
 
 // Lecture du fichier
