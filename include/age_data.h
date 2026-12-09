@@ -20,10 +20,6 @@
 // filtre desactive
 #define TOUS -1
 
-// tableau char
-extern char* NOMS_GENRE[3];
-extern char* NOMS_TYPE[3];
-
 // un chainon par age
 typedef struct age {
     int age;
