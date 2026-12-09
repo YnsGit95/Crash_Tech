@@ -11,13 +11,15 @@ INC_DIR = include
 #Exécutable
 EXEC = crashTech
 
-#Modules compilés (on ajoute age_data, avl et crash_data quand ils seront prêts)
+#Modules compilés
 SRCS = $(SRC_DIR)/main.c \
        $(SRC_DIR)/menu.c \
        $(SRC_DIR)/utils.c \
        $(SRC_DIR)/csv.c \
+       $(SRC_DIR)/avl.c \
        $(SRC_DIR)/year_data.c \
-	   $(SRC_DIR)/age_data.c
+       $(SRC_DIR)/age_data.c \
+       $(SRC_DIR)/crash_data.c \
 #on transforme les sources.c en .o
 OBJS = $(SRCS:$(SRC_DIR)/%.c=$(OBJ_DIR)/%.o)
 
