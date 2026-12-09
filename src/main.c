@@ -13,6 +13,9 @@ void lancer_mode(Mode mode, char* chemin){//moode cest le mode demande et chemin
         case MODE_AGE:
             lancer_age_data(chemin);
             break;
+        case MODE_CRASH:
+            lancer_crash_data(chemin);
+            break;
         default:
             printf("\n  Mode %s sur le fichier %s : pas encore disponible.\n", nom_mode(mode), chemin);
             break;
