@@ -1,11 +1,11 @@
-# 📘 Projet-Crash-Tech
+# Projet-Crash-Tech
 
 Synthèse et analyse des statistiques liées aux accidents de la route survenus en France entre 2005 et 2024.  
 **CY Tech – pré-ING2 – 2026/2027**
 
 ---
 
-## 🎯 Description du projet
+## Description du projet
 
 Ce projet a pour objectif de réaliser un outil d’analyse de données des statistiques liées aux accidents de la route survenus en France entre 2005 et 2024 à partir d’un fichier CSV volumineux contenant les détails (gravités, victimes, véhicules impliqués, etc.) de **1 286 097 accidents** réels récupérés auprès de l’Observatoire National de la Sécurité Routière (ONISR).
 
@@ -15,7 +15,7 @@ L’application est composée :
 
 ---
 
-## 📊 Format des données fournies
+## Format des données fournies
 
 Le fichier CSV fourni utilise le point-virgule (`;`) comme séparateur de colonnes. Chaque ligne correspond aux caractéristiques d'une victime impliquée dans un accident :
 
@@ -41,7 +41,7 @@ Le fichier CSV fourni utilise le point-virgule (;) comme séparateur de colonnes
 
 ---
 
-## ⚙️ Fonctionnalités et Traitements
+## Fonctionnalités et Traitements
 
 Lors de l'exécution, l'utilisateur doit obligatoirement indiquer le type de traitement souhaité ainsi que le fichier de données en arguments :
 
@@ -72,7 +72,7 @@ Lors de l'exécution, l'utilisateur doit obligatoirement indiquer le type de tra
 
 ---
 
-## 🛠️ Compilation et Exécution
+## Compilation et Exécution
 
 1. **Cloner le dépôt :**
    ```bash
@@ -91,7 +91,7 @@ Lors de l'exécution, l'utilisateur doit obligatoirement indiquer le type de tra
 
 ---
 
-## ⚠️ Gestion des erreurs et Robustesse
+## Gestion des erreurs et Robustesse
 
 - **Validation des arguments :** En cas de commande incorrecte, incomplète ou de fichier introuvable, le programme affiche un message d'erreur explicite et s'arrête proprement.
 - **Gestion de la mémoire :** Optimisation de l'empreinte mémoire des structures et libération systématique de toutes les allocations dynamiques avant la fin d'exécution.
@@ -99,7 +99,7 @@ Lors de l'exécution, l'utilisateur doit obligatoirement indiquer le type de tra
 
 ---
 
-## 👥 Auteurs
+## Auteurs
 
 - Mohamed-Amir **NOUMA**
 - Yanis **ABTTA**
