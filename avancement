@@ -21,40 +21,27 @@
                         - difficulté dans year_data, premiere av
 
 - 2eme semaine :
-
-    +lucien: -creation des fonctions avl (avl.h et avl.c)
-
-
-
-    +amir :
-
-
-
-    +yanis:
+on a verifie on est ou on a fait quoi, et la probleme cest quon a trouve quon est en retard par rapport a lavancement du temps on na ni termine notre make file ni les avl ni rien dcp on a essaye a commence petit a petit ensemble 
+sans vraiment dire qui va faire quoi on a juste avanceensemble on se met sur un appel en travaille on bosse sur une partie on la termine on passe a la prochaine mais apres ya un probleme cest que
+a chaque fois on termine une partie on trouve que ya un probleme dans la partie avant donc on a bien choisi de tous terminer et apres on revoit les problemes de chaque partis on a bien terminer year data dans ceètte 
+semaine avec bien sur tous ces fichiers .h
+    
 
 
 
-   +problemes rencontres:
+    
 
 
 
-- 3eme semaine :
-
-    +lucien: -crash_data.c
-              - mise a jour makefile
-              - mise a jour README
+    
 
 
 
-    +amir :
+   
 
 
 
-    +yanis:
 
-
-
-   +problemes rencontres:
 
 
 a faire : 
