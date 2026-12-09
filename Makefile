@@ -30,10 +30,13 @@ HEADERS = $(wildcard $(INC_DIR)/*.h)
 #pour faire le all on a besoin de exec
 all: $(EXEC)
 
-
 # Édition de liens(on fabrique crashtech)
 $(EXEC): $(OBJS)
 	$(CC) $(CFLAGS) -o $@ $^ $(LDFLAGS)
+
+# Couleur orange #EA7500 (RGB 234,117,0)
+ORANGE = \033[38;2;234;117;0m
+RESET  = \033[0m
 
 # Compilation de chaque .c en .o (obj/ est créé si besoin)(ou tout simpllement icic on repond a la question:d'ou vient ces .o)
 $(OBJ_DIR)/%.o: $(SRC_DIR)/%.c $(HEADERS) | $(OBJ_DIR)#ce dernier truc voulait dire que cet obj_dir doit exister pour continuer
