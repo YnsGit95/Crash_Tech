@@ -18,10 +18,10 @@
 #define TAILLE_ID_COLLISION 9
 
 //enumeration par ordre
-typedef enum{ 
-    MODE_INVALIDE, 
-    MODE_YEAR, 
-    MODE_AGE, 
+typedef enum{
+    MODE_INVALIDE,
+    MODE_YEAR,
+    MODE_AGE,
     MODE_CRASH,
     MODE_QUITTER
 } Mode;
@@ -36,7 +36,7 @@ typedef struct victime{
 }Victime;
 
 typedef struct vehicule{
-    int vehicule_id;
+    char vehicule_id[TAILLE_ID_VEHICULE];
     int purpose; //-1/0 : non renseigné, 1 :Domicile – travail, 2 Domicile – ecole, 3 Courses, 4 Déplacement professionnel, 5 loisirs, 6 et plus : autres
     Victime* pVictime;
     struct vehicule* suivant;
@@ -44,14 +44,13 @@ typedef struct vehicule{
 
 typedef struct accident{
     char cle[13];
+    int equilibre;
     Vehicule* pVehicule;
     struct accident* fg;
     struct accident* fd;
 }Accident;
 
-//pointeur vers accident
-typedef struct {
-    Accident* p;
-}pAccident;
+//pointeur vers accident (compatible avec avl.c)
+typedef Accident* pAccident;
 
 #endif
