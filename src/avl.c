@@ -237,4 +237,5 @@ void liberer_AVL(pAccident a) {
     liberer_AVL(a->fg);
     liberer_AVL(a->fd);
     liberer_noeud(a);
+    a = NULL;
 }
