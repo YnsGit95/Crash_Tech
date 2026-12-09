@@ -54,7 +54,6 @@ run: $(EXEC)
 	@echo ""
 	./$(EXEC)
 
-
 # Nettoyage : supprime obj/ et l'exécutable(pour qu'on renvoie rien)
 clean:
 	rm -rf $(OBJ_DIR) $(EXEC)
