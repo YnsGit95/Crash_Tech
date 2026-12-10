@@ -14,7 +14,7 @@ typedef struct{
     int annee_naissance;    // Colonne 8 :année de naissance (0 si vide)
     int trajet;             // Colonne 9 :type de trajet (la raison de ce trajet)
 }LigneCsv;//ce qui contient une ligne de notre fichier .csv
-
+//letat de lecture de fichier csv:
 typedef struct{
     FILE* fichier;
     char* buffer;//la memoire qui contient la ligne qu'on est entrain de lire
@@ -23,16 +23,16 @@ typedef struct{
     unsigned long nb_ignorees;//numero des lignes invalide
 }LecteurCsv;
 
-// Parsing des champs et lignes
-int champ_entier(char* champ, int* resultat);
-int champ_entier_optionnel(char* champ, int* resultat);
-int champ_texte(char* champ, char* destination, size_t taille);
-int lire_ligne(char *texte, LigneCsv *res);
+  //conversion des champs:
+int champ_entier(char* champ, int* resultat);//Convertit un champ en entier et Renvoie 1 si la conversion réussit ou 0 sinon.
+int champ_entier_optionnel(char* champ, int* resultat);//Comme champ_entier mais un champ vide est accepté et vaut -1
+int champ_texte(char* champ, char* destination, size_t taille);//Copie un champ texte dans destination (de taille 'taille'avec'\0' compris renvoie 1 si le champ est non vide et tient dans destination ou 0 sinon.
+int lire_ligne(char *texte, LigneCsv *res);//découpe une ligne du fichier en 9 colonnes et remplit res (la ligne est modifiée) renvoie 1 si la ligne est valide ou 0 sinon.
 
-// Gestion du fichier CSV
-void csv_ouvrir(LecteurCsv* lecteur, char* chemin);
-void retirer_fin_ligne(char* ligne);
-int csv_suivante(LecteurCsv* lecteur, LigneCsv* res);
-void csv_fermer(LecteurCsv* lecteur);
+//Gestion du fichier CSV
+void csv_ouvrir(LecteurCsv* lecteur, char* chemin);//ouvre le fichier et initialise le lecteur ou arrête le programme si l'ouverture échoue.
+void retirer_fin_ligne(char* ligne);//supprime les caractères '\n' en fin de ligne.
+int csv_suivante(LecteurCsv* lecteur, LigneCsv* res);//lit la prochaine ligne valide du fichier et la range dans res renvoie 1 si une ligne a été lue ou 0 à la fin du fichier.
+void csv_fermer(LecteurCsv* lecteur);//libère le buffer et ferme le fichier.
 
 #endif             
