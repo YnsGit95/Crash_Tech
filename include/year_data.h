@@ -12,13 +12,13 @@ typedef struct{
 } StatAnnee;
 
 // Initialisation
-void initialiser_stats(StatAnnee tab[]);
+void initialiser_stats(StatAnnee tab[]);//met tous les compteurs du tableau a 0.
 
 // Lecture du fichier
-unsigned long charger_annees(char* chemin, StatAnnee tab[]);
+unsigned long charger_annees(char* chemin, StatAnnee tab[]);//lit le fichier CSV et remplit le tableau.renvoie le nombre de lignes lues.
 
 // Affichage
-void afficher_annee(StatAnnee* s, int annee);
+void afficher_annee(StatAnnee* s, int annee);//affiche les statistiques d'une année(s:compteurs de cette année).
 
 // Menu
 void lancer_year_data(char* chemin);///cette fonction charge le fichier chemin et laisse lutilisateur consulter les states par année
