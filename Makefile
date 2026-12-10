@@ -34,7 +34,7 @@ all: $(EXEC)
 $(EXEC): $(OBJS)
 	$(CC) $(CFLAGS) -o $@ $^ $(LDFLAGS)
 
-# Compilation de chaque .c en .o (obj/ est créé si besoin)(ou tout simpllement icic on repond a la question:d'ou vient ces .o)
+# Compilation de chaque .c en .o (obj/ est créé si besoin)(ou tout simplement ici on repond a la question:d'ou vient ces .o)
 $(OBJ_DIR)/%.o: $(SRC_DIR)/%.c $(HEADERS) | $(OBJ_DIR)#ce dernier truc voulait dire que cet obj_dir doit exister pour continuer
 	$(CC) $(CFLAGS) -c $< -o $@   #ce symbole :"$@" pour la cible(le .c)
                                   #ce symbole;"$<" pour dire quon a besoin que du .c pas de .h
