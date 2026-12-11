@@ -123,13 +123,13 @@ void afficher_annee(StatAnnee* s, int annee){ // avec s cest le compteur de cet 
     unsigned int nb_victimes = s->nb_indemnes + s->nb_tues + s->nb_graves + s->nb_legers;
 
     afficher_titre("YEAR_DATA");
-    printf("  Année %d\n\n", annee);
-    printf("  Accidents          : %u\n", s->nb_accidents); //pour le u cest a dire un entier unsigned(entier positif)
-    printf("  Victimes           : %u\n", nb_victimes);
-    printf("    - tués           : %u\n", s->nb_tues);
-    printf("    - blessés graves : %u\n", s->nb_graves);
-    printf("    - blessés légers : %u\n", s->nb_legers);
-    printf("    - indemnes       : %u\n", s->nb_indemnes);
+    printf("Année %d\n\n", annee);
+    printf("Accidents          : %u\n", s->nb_accidents); //pour le u cest a dire un entier unsigned(entier positif)
+    printf("Victimes           : %u\n", nb_victimes);
+    printf("  - tués           : %u\n", s->nb_tues);
+    printf("  - blessés graves : %u\n", s->nb_graves);
+    printf("  - blessés légers : %u\n", s->nb_legers);
+    printf("  - indemnes       : %u\n", s->nb_indemnes);
 }
 
 // ici on charge le fichier puis laisse l'utilisateur consulter les années
@@ -140,7 +140,6 @@ void lancer_year_data(char* chemin){
     initialiser_stats(tab); // on les remet tous a zero
 
     // lire le fichier et remplir le tableau
-    printf("\nChargement de %s ...\n", chemin); // chemin cest le fichier que lutilisateur a choisi pour tester
     unsigned long hors_periode = charger_annees(chemin, tab);
     if (hors_periode > 0)
         printf("%lu lignes hors de la période %d-%d(ignorées)\n", hors_periode, ANNEE_MIN, ANNEE_MAX);
@@ -148,7 +147,6 @@ void lancer_year_data(char* chemin){
     do { // boucle pour consulter une annee on refait tans que lutilisateur ne tape pas 0
         printf("\nDe quelle année voulez-vous voir les statistiques?(%d-%d, 0 pour revenir)\n", ANNEE_MIN, ANNEE_MAX); // le point dinterrogation appartient a la question
         annee = lire_entier("> ", 0, ANNEE_MAX); // lit le nombre donne et redemande si il nest pas valide
-
         if (annee != 0 && annee < ANNEE_MIN)
             printf("Pas de données avant %d.\n", ANNEE_MIN);
         else if (annee != 0)
