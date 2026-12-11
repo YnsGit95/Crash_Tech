@@ -3,9 +3,7 @@
 #include <dirent.h>//(opendir,readdir:parcourir le contenu d'un dossier) 
 
 void afficher_titre(char* titre) {//affichage du titre entre deux lignes
-    printf("\n==================================================\n");
-    printf("   %s\n", titre);
-    printf("==================================================\n");
+    printf("----- %s -----\n", titre);
 }
 
 // lit une ligne au clavier et enlève le '\n' 
@@ -35,16 +33,16 @@ int lire_entier(char* invite, int min, int max){//invite cest le texte mis avant
         if (fin != saisie && *fin == '\0' && valeur >= min && valeur <= max)//tout est bon on renvoie le nombre
             return (int)valeur;
 
-        printf("  Saisie invalide, entrez un nombre entre %d et %d.\n", min, max);//sinon un message derreur
+        printf("Saisie invalide, entrez un nombre entre %d et %d.\n", min, max);//sinon un message derreur
     }
 }
 
 Mode menu_choisir_mode(){//notre menu principal
     afficher_titre("CRASH TECH - Accidents de la route 2005-2024");
-    printf("  1. Statistiques par année        (YEAR_DATA)\n");
-    printf("  2. Statistiques par âge          (AGE_DATA)\n");
-    printf("  3. Rechercher un accident        (CRASH_DATA)\n");
-    printf("  0. Quitter\n");
+    printf("1. Statistiques par année        (YEAR_DATA)\n");
+    printf("2. Statistiques par âge          (AGE_DATA)\n");
+    printf("3. Rechercher un accident        (CRASH_DATA)\n");
+    printf("0. Quitter\n");
 
     switch (lire_entier("> ", 0, 3)){//on va lire lentier saisie(ca doit etre entre 0 et 3)
         case 1: return MODE_YEAR;
@@ -73,7 +71,7 @@ int parcourir_csv(int cible, char* nom_trouve, size_t taille){
             continue;//on continue
         n++;
         if (cible == 0)//le cible cest le numero du fichier quon voulait trouve
-            printf("  %d. %s\n", n, entree->d_name);
+            printf("%d. %s\n", n, entree->d_name);
         else if (n == cible)
             snprintf(nom_trouve, taille, "%s", entree->d_name);//elle entree->d_name dans le tableau nom_trouve
     }
@@ -96,9 +94,9 @@ int menu_choisir_fichier(char* chemin, size_t taille){
     printf("\nFichiers trouvés dans %s/ :\n", DOSSIER_DONNEES);
     int nb = parcourir_csv(0, NULL, 0);//on va determiner le nombre de fichier et on va avoir la liberte de choisir quel fichier on voulait tester
     if (nb == 0)//cest a dire on a aucun fichier quon peut parcourir
-        printf("  (aucun fichier .csv)\n");
-    printf("  %d. Saisir un autre chemin\n", nb + 1);
-    printf("  0. Retour\n");
+        printf("(aucun fichier .csv)\n");
+    printf("%d. Saisir un autre chemin\n", nb + 1);
+    printf("0. Retour\n");
 
     int choix = lire_entier("> ", 0, nb + 1);//on va lire notre choix
     if (choix == 0)
@@ -113,7 +111,7 @@ int menu_choisir_fichier(char* chemin, size_t taille){
     }
 
     if (!fichier_lisible(chemin)){//si on peut pas ouvrir le fichier
-        printf("  Impossible d'ouvrir \"%s\".\n", chemin);
+        printf("Impossible d'ouvrir \"%s\".\n", chemin);
         return 0;
     }
     return 1;
