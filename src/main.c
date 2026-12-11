@@ -17,7 +17,7 @@ void lancer_mode(Mode mode, char* chemin){//mode cest le mode demandé et chemin
             lancer_crash_data(chemin);
             break;
         default:
-            printf("\n  Mode %s sur le fichier %s : pas encore disponible.\n", nom_mode(mode), chemin);
+            printf("\nMode %s sur le fichier %s : pas encore disponible.\n", nom_mode(mode), chemin);
             break;
     }
 }
