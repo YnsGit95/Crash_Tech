@@ -27,6 +27,6 @@ unsigned long charger_crashs(char* chemin, pAccident* racine);//lit le fichier C
 pAccident rechercher_accident_crash(pAccident racine, int annee, char* id_collision);//cherche l'accident correspondant à l'année et au collision_id et renvoie NULL s'il n'existe pas.
 void afficher_crash(pAccident crash);//affiche un accident:ses vehicules(avec le motif du trajet)puis les victimes de chacun.
 void lancer_crash_data(char* chemin);//elle charge le fichier puis boucle sur les recherches de lutilisateur
-unsigned long charger_crashs(char* chemin, pAccident* racine);
+
 
 #endif
