@@ -98,7 +98,7 @@ long charger_ages(char* chemin, Age** tete){
 //le bilan de chargement:
     printf("%ld victimes comptées, %ld ignorées (pas d'âge ou de type utilisable)\n",
            comptees, ignorees);
-    printf("  %lu lignes du fichier mal formées\n", lecteur.nb_ignorees);
+    printf("%lu lignes du fichier mal formées\n", lecteur.nb_ignorees);
     csv_fermer(&lecteur);
     return comptees;
 }
@@ -170,28 +170,28 @@ void barre_vers_gauche(int n){
 }//on fait les espaces afin d'avoir 20 cases
 
 // barre collée au centre(vers la droite):'#' puis espaces
-void barre_vers_droite(int n){  //ici cest linverse de la precedente
+void barre_vers_droite(int n){//ici cest linverse de la precedente
     repeter('#', n);
     repeter(' ', LARGEUR_BARRE - n);
 }
 
-void texte_a_gauche(char* texte, int largeur){  //tout a fait pareils que barre vers gauche mais dans notre cas on affiche un texte
+void texte_a_gauche(char* texte, int largeur){//tout a fait pareils que barre vers gauche mais dans notre cas on affiche un texte
     printf("%s", texte);
-    int reste = largeur - (int)strlen(texte);  //nombre d'espace a rajouter
+    int reste = largeur - (int)strlen(texte);//nombre d'espace a rajouter
     if (reste > 0){
         repeter(' ', reste);
     }
 }
 
-void texte_a_droite(char* texte, int largeur){  //tout a fait pareils que barre vers droite mais dans notre cas on affiche un texte
-    int reste = largeur - (int)strlen(texte);  //nombre d'espace a rajouter
+void texte_a_droite(char* texte, int largeur){////tout a fait pareils que barre vers droite mais dans notre cas on affiche un texte
+    int reste = largeur - (int)strlen(texte);//nombre d'espace a rajouter
     if (reste > 0){
         repeter(' ', reste);
     }
     printf("%s", texte);
 }
 
-void afficher_filtres(int filtre_genre, int filtre_type){  //on affiche les filtres actuellement applique 
+void afficher_filtres(int filtre_genre, int filtre_type){//on affiche les filtres actuellement applique 
     char* genres[3] = { "hommes", "femmes", "autre" };
     char* types[3] = { "conducteurs", "passagers", "piétons" };
 
@@ -199,14 +199,14 @@ void afficher_filtres(int filtre_genre, int filtre_type){  //on affiche les filt
     if (filtre_genre == TOUS) {
         printf("tous");
     } else {
-        printf("%s", genres[filtre_genre]);   //le filtre cest un indice de case on le fait pour trouver le nom de ce filtre sur le genre
+        printf("%s", genres[filtre_genre]);//le filtre cest un indice de case on le fait pour trouver le nom de ce filtre sur le genre
     }
 
     printf(", type = ");
     if (filtre_type == TOUS){
         printf("tous");
     } else {
-        printf("%s", types[filtre_type]);   //pareils filtre type  cest un indice de case on le fait pour tourver le nom de filtre sur le type
+        printf("%s", types[filtre_type]);//pareils filtre type  cest un indice de case on le fait pour tourver le nom de filtre sur le type
     }
     printf("\n");
 }
@@ -218,13 +218,13 @@ void afficher_filtres(int filtre_genre, int filtre_type){  //on affiche les filt
 //ou bien le filtre sur le genre ou on trouve les hommes placé a gauche de l'age(comme ca on forme une sorte de pyramide)
 void afficher_pyramide(Age* tete, Vue vue, int filtre_genre, int filtre_type){
     long totaux[3] = { 0, 0, 0 };//total  de chaque colonne(tous ages confondus)
-    long total = 0;  //le total de colonne affichée
-    long maxi = 0;  //plus grande valeur d'une case
+    long total = 0;//le total de colonne affichée
+    long maxi = 0;//plus grande valeur d'une case
     
     char* noms_genre[3] = { "HOMMES", "FEMMES", "AUTRE" };
     char* noms_type[3]  = { "CONDUCTEURS", "PASSAGERS", "PIETONS" };
     
-    char** noms;  //les noms de colonnes a utiliser selon la vue(vue de genre ou de type)
+    char** noms;//les noms de colonnes a utiliser selon la vue(vue de genre ou de type)
     if (vue == VUE_GENRE){
         noms = noms_genre;
     } else {
@@ -232,27 +232,27 @@ void afficher_pyramide(Age* tete, Vue vue, int filtre_genre, int filtre_type){
     }
 
     // premier passage il faut avoir le total pour pouvoire calculer les pourcentages(valeur/total)
-    Age* a = tete;  //a cest le chainon de l'age en cours et ce'est le plus agée
-    while (a != NULL){  //un tour de boucle cest un age 
-        for (int c = 0; c < 3; c++){  //on regarde les 3colonnes de cet age
-            if (colonne_active(vue, c, filtre_genre, filtre_type)){  //on ignore les autres colonnes qui ont ete filtré(sans les compter)
-                long v = valeur_colonne(a, vue, c, filtre_genre, filtre_type);   //v cest le nobmre de victime de cet age avec les filtres appliquées
-                totaux[c] = totaux[c] + v;  //on l'ajoute au total de la colonne
-                if (v > maxi){   //on retient la plus grande valeur
+    Age* a = tete;//a cest le chainon de l'age en cours et ce'est le plus agée
+    while (a != NULL){//un tour de boucle cest un age 
+        for (int c = 0; c < 3; c++){//on regarde les 3colonnes de cet age
+            if (colonne_active(vue, c, filtre_genre, filtre_type)){//on ignore les autres colonnes qui ont ete filtré(sans les compter)
+                long v = valeur_colonne(a, vue, c, filtre_genre, filtre_type);//v cest le nobmre de victime de cet age avec les filtres appliquées
+                totaux[c] = totaux[c] + v;//on l'ajoute au total de la colonne
+                if (v > maxi){//on retient la plus grande valeur
                     maxi = v;
                 }
             }
         }
-        a = a->suivant;    //l'age suivant c'est plus jeunne que le precedent
+        a = a->suivant;//l'age suivant c'est plus jeunne que le precedent
     }
-    total = totaux[0] + totaux[1] + totaux[2];    //la somme des trois colonnes
+    total = totaux[0] + totaux[1] + totaux[2];//la somme des trois colonnes
 
-    if (total == 0){   //si les filtres ne laissent aucun victime on sarrete ici(on peut pas diviser par 0 apres dans le calcul des pourceentages)
+    if (total == 0){//si les filtres ne laissent aucun victime on sarrete ici(on peut pas diviser par 0 apres dans le calcul des pourceentages)
         printf("\n  Aucune victime pour ces filtres.\n");
         return;
     }
 
-       //les hommes a gauche de l'age donnent une sorte forme de pyramide(cest comme ca notre affichage: "HOMMES | AGE | FEMMES | AUTRE"
+    //les hommes a gauche de l'age donnent une sorte forme de pyramide(cest comme ca notre affichage: "HOMMES | AGE | FEMMES | AUTRE"
     int hommes_a_gauche = 0;
     if (vue == VUE_GENRE && colonne_active(vue, G_HOMME, filtre_genre, filtre_type)){
         hommes_a_gauche = 1;
@@ -274,24 +274,24 @@ void afficher_pyramide(Age* tete, Vue vue, int filtre_genre, int filtre_type){
     printf("\n");
 
     // largeur d'une colonne de barre + pourcentage (" 12.34%" = 7 chars + 1 espace)
-    int largeur_colonne = LARGEUR_BARRE + 8;   //20 en total
+    int largeur_colonne = LARGEUR_BARRE + 8;//20 en total
     int largeur_tableau;
 
     printf("  ");
-    if (hommes_a_gauche){   //le nom des hommes est aligné à droite pour finir juste avant la colonne de l'age
+    if (hommes_a_gauche){//le nom des hommes est aligné à droite pour finir juste avant la colonne de l'age
         texte_a_droite(noms[G_HOMME], largeur_colonne + 1);
         printf(" | AGE ");
-        largeur_tableau = (largeur_colonne + 1) + 7;  //ces la zone des hommes + " | AGE "(7 caracteres)
+        largeur_tableau = (largeur_colonne + 1) + 7;//ces la zone des hommes + " | AGE "(7 caracteres)
     } else{
         printf("AGE ");
-        largeur_tableau = 4;   //"AGE " (4caracteres)
+        largeur_tableau = 4;//"AGE " (4caracteres)
     }
-    for (int c = debut; c < 3; c++){    //la colonne a droite de l'age le nom est aligne a gauche juste apres la barre(et on saute biensur les colonnes masquees par un filtre)
+    for (int c = debut; c < 3; c++){//la colonne a droite de l'age le nom est aligne a gauche juste apres la barre(et on saute biensur les colonnes masquees par un filtre)
         if (colonne_active(vue, c, filtre_genre, filtre_type)){
             printf("| ");
             texte_a_gauche(noms[c], largeur_colonne);
             printf(" ");
-            largeur_tableau = largeur_tableau + largeur_colonne + 3;    //chaque colonne ajoutée allonge le tableau et devient (sa largeur + "| " (2) + l'espace final (1))
+            largeur_tableau = largeur_tableau + largeur_colonne + 3;//chaque colonne ajoutée allonge le tableau et devient (sa largeur + "| " (2) + l'espace final (1))
         }
     }
     printf("\n  ");
@@ -310,13 +310,13 @@ void afficher_pyramide(Age* tete, Vue vue, int filtre_genre, int filtre_type){
 
         //si personne ne correspond aux filtres pour cet age on ne l'affiche pas du tout
         if (somme > 0){
-            if (hommes_a_gauche){    //partie a GAUCHE de l'age:"pourcentage"," barre des hommes","puis l'âge"
-                long h = valeur_colonne(a, vue, G_HOMME, filtre_genre, filtre_type);   //nombre d'hommes de cet age
-                printf("  %6.2f%% ", 100.0 * h / total);//%6.2f :nombre réel sur 6 caractères avec 2 décimales et %% : affiche le signe
+            if (hommes_a_gauche){//partie a GAUCHE de l'age:"pourcentage"," barre des hommes","puis l'âge"
+                long h = valeur_colonne(a, vue, G_HOMME, filtre_genre, filtre_type); //nombre d'hommes de cet age
+                printf("%6.2f%% ", 100.0 * h / total);//%6.2f :nombre réel sur 6 caractères avec 2 décimales et %% : affiche le signe
                 barre_vers_gauche(longueur_barre(h, maxi));//barre_vers_gauche colle la barre a la colonne de l'age
-                printf(" | %3d ", a->age);//%3d:l'age sur 3 caractères pour aligner les les lignes 
+                printf("| %3d ", a->age);//%3d:l'age sur 3 caractères pour aligner les les lignes 
             } else{
-                printf("  %3d ", a->age);//pas de colonne a gauche:on affiche seulement 
+                printf("%3d ", a->age);//pas de colonne a gauche:on affiche seulement 
             }
 
             for (int c = debut; c < 3; c++){//partie a droite de l'age
@@ -335,10 +335,10 @@ void afficher_pyramide(Age* tete, Vue vue, int filtre_genre, int filtre_type){
 
     printf("  ");
     repeter('-', largeur_tableau);
-    printf("\n  Total : %ld victimes  ", total);
+    printf("\nTotal : %ld victimes  ", total);
     for (int c = 0; c < 3; c++) {
         if (colonne_active(vue, c, filtre_genre, filtre_type)) {//part de la colonne cest total de la colonne / total général(pour calculer par exemple la pourcentage des hommes)
-            printf("  %s %.2f%%", noms[c], 100.0 * totaux[c] / total);
+            printf("%s %.2f%%", noms[c], 100.0 * totaux[c] / total);
         }
     }
     printf("\n");
@@ -353,9 +353,8 @@ void lancer_age_data(char* chemin){
     int filtre_type = TOUS;
     int choix;
 
-    printf("\nChargement de %s ...\n", chemin);
     if (charger_ages(chemin, &tete) == 0){//charger_ages renvoie le nombre de victimes comptées 
-        printf("  Aucune victime avec un âge utilisable.\n");
+        printf("Aucune victime avec un âge utilisable.\n");
         return;
     }
 
@@ -363,12 +362,12 @@ void lancer_age_data(char* chemin){
         printf("\n----- AGE_DATA -----\n");
         printf("Filtres actuels : ");
         afficher_filtres(filtre_genre, filtre_type);
-        printf("  1. Statistiques par type de personne (conducteur / passager / piéton)\n");
-        printf("  2. Statistiques par genre (homme / femme / autre)\n");
-        printf("  3. Filtrer sur un genre\n");
-        printf("  4. Filtrer sur un type de personne\n");
-        printf("  5. Enlever les filtres\n");
-        printf("  0. Retour\n");
+        printf("1. Statistiques par type de personne (conducteur / passager / piéton)\n");
+        printf("2. Statistiques par genre (homme / femme / autre)\n");
+        printf("3. Filtrer sur un genre\n");
+        printf("4. Filtrer sur un type de personne\n");
+        printf("5. Enlever les filtres\n");
+        printf("0. Retour\n");
         choix = lire_entier("> ", 0, 5);//redemande tant que la valeur donne nest pas entre 0 et 5
 
         // dans les sous-menus, 0 veut dire "tous" : le -1 donne TOUS,
