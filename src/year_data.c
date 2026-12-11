@@ -38,7 +38,7 @@ int id_deja_vu(NoeudId* tete, char* id) {
 //ajoute un nouveau collision_id en tête de la liste de l'année
 void ajouter_id(NoeudId** tete, char* id){
     NoeudId* nouveau = malloc(sizeof(NoeudId));
-    if (nouveau == NULL) {
+    if (nouveau == NULL){
         erreur_fatale("Allocation mémoire impossible lors du suivi des accidents");
     }
     strcpy(nouveau->id, id);
@@ -133,7 +133,7 @@ void afficher_annee(StatAnnee* s, int annee){ // avec s cest le compteur de cet 
 }
 
 // ici on charge le fichier puis laisse l'utilisateur consulter les années
-void lancer_year_data(char* chemin) {
+void lancer_year_data(char* chemin){
     StatAnnee tab[NB_ANNEES]; // notre tableau avec 20 case une pour chaque annee
     int annee; // cest lannee demande par l'utilisateur
 
