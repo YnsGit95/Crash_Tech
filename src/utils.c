@@ -1,13 +1,13 @@
 #include "utils.h"
 
-//cette fonction affiche un message derreur et apres on arrete le programe et arrete tout le programe si on peut pas continuer
-void erreur_fatale(char* message) {//message il va expliquer lerreur
+//cette fonction affiche un message derreur et apres on arrete tout le programe si on peut pas continuer
+void erreur_fatale(char* message){//message il va expliquer lerreur
     fflush(stdout);  //permet de vider le tampon pour afficher tous les printf précedents avant que le programme s'arrète.
     fprintf(stderr, "\nERREUR : %s\n", message);
     exit(EXIT_FAILURE);
 }
 //cette fonction Convertit le texte tapé dans le terminal en valeur de l'enum Mode
-Mode texte_vers_mode(char* texte) {
+Mode texte_vers_mode(char* texte){
     if (strcmp(texte, "YEAR_DATA") == 0){
       return MODE_YEAR;
     }
@@ -20,8 +20,8 @@ Mode texte_vers_mode(char* texte) {
     return MODE_INVALIDE;
 }
 
-char* nom_mode(Mode mode) {
-    switch (mode) {
+char* nom_mode(Mode mode){
+    switch (mode){
         case MODE_YEAR:  return "YEAR_DATA";
         case MODE_AGE:   return "AGE_DATA";
         case MODE_CRASH: return "CRASH_DATA";
