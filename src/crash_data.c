@@ -1,49 +1,46 @@
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
-#include <ctype.h>
-
 #include "crash_data.h"
-#include "avl.h"
-#include "menu.h"
-#include "utils.h"
-
-// nombre de chiffres d'un collision_id apres completion par des zeros(exp:00000001)
-#ifndef LONGUEUR_ID_COLLISION
-#define LONGUEUR_ID_COLLISION 8
-#endif
 
 //complete un id numerique avec des zeros a gauche : "1" -> "00000001"
 //un id non numerique ou deja trop long est recopie tel quel est
-static void normaliser_id_collision(const char* src, char* dest, size_t taille){//src cest l'id dorigine et dest cest le  tableau de sortie et la taille cest le nombre de case de dest
-    size_t len = strlen(src);
-    int numerique = (len > 0);//un id vide n'est pas numérique
+void normaliser_id_collision(const char* src, char* dest, size_t taille){//src cest l'id dorigine et dest cest le  tableau de sortie et la taille cest le nombre de case de dest
+    if (dest == NULL || taille == 0 || src == NULL){
+        return;
+    }
 
-    for (size_t i = 0; i < len; i++){//on vérifie que tous les caractères sont des chiffres
-        if (!isdigit((unsigned char)src[i])){
+    size_t longueur = strlen(src);
+    int numerique = (longueur > 0);//un id vide n'est pas numérique
+
+    for (size_t indice = 0; indice < longueur; indice++){//on vérifie que tous les caractères sont des chiffres
+        if (!isdigit((unsigned char)src[indice])){
             numerique = 0;
             break;
         }
     }
 
-    if (numerique && len <= LONGUEUR_ID_COLLISION && taille > LONGUEUR_ID_COLLISION){
-        size_t zeros = LONGUEUR_ID_COLLISION - len;//nombre de zéros a ajouter devant
+    if (numerique && longueur <= LONGUEUR_ID_COLLISION && taille > LONGUEUR_ID_COLLISION){
+        size_t zeros = LONGUEUR_ID_COLLISION - longueur;//nombre de zéros a ajouter devant
         memset(dest, '0', zeros);//on écrit les zéros
-        memcpy(dest + zeros, src, len); //puis les chiffres de l'id juste 
+        memcpy(dest + zeros, src, longueur); //puis les chiffres de l'id juste 
         dest[LONGUEUR_ID_COLLISION] = '\0';
-    } else {
-        snprintf(dest, taille, "%s", src);
+    }
+    else {
+        size_t indice = 0;
+        while (indice + 1 < taille && src[indice] != '\0'){
+            dest[indice] = src[indice];
+            indice++;
+        }
+        dest[indice] = '\0';
     }
 }
 
 // verifie qu'une saisie utilisateur est un id valide : 1 a 8 chiffres et ca renvoie 1 si cest valide 0 sinon
-static int id_saisie_valide(const char* s){
-    size_t len = strlen(s);
-    if (len == 0 || len > LONGUEUR_ID_COLLISION){
+int id_saisie_valide(const char* s){
+    size_t longueur = strlen(s);
+    if (longueur == 0 || longueur > LONGUEUR_ID_COLLISION){
         return 0;
     }
-    for (size_t i = 0; i < len; i++) {
-        if (!isdigit((unsigned char)s[i])){
+    for (size_t indice = 0; indice < longueur; indice++) {
+        if (!isdigit((unsigned char)s[indice])){
             return 0;
         }
     }
@@ -52,10 +49,37 @@ static int id_saisie_valide(const char* s){
 
 // construit la cle unique :annee sur 4 chiffres + collision_id sur 8 chiffres(exp: 200500000001)
 void fabriquer_cle_crash(char* dest, int taille_dest, int annee, char* id_collision){
+    if (dest == NULL || taille_dest <= 0){
+        return;
+    }
+
+    size_t capacite = (size_t)taille_dest;
      //tableau temporaire pour l'id complété :TAILLE_ID_COLLISION cases avec un minimum de 16
     char id_norm[TAILLE_ID_COLLISION > 16 ? TAILLE_ID_COLLISION : 16];//"? " pour choisir la plus grande des deux valeurs
     normaliser_id_collision(id_collision, id_norm, sizeof(id_norm));
-    snprintf(dest, (size_t)taille_dest, "%04d%s", annee, id_norm);//%04d (année) sur 4 chiffres
+
+    int annee_calculee = (annee < 0) ? 0 : annee;
+    char annee_4[4];
+    annee_4[0] = (char)('0' + ((annee_calculee / 1000) % 10));
+    annee_4[1] = (char)('0' + ((annee_calculee / 100) % 10));
+    annee_4[2] = (char)('0' + ((annee_calculee / 10) % 10));
+    annee_4[3] = (char)('0' + (annee_calculee % 10));
+
+    size_t position = 0;
+    size_t indice_annee = 0;
+    while (indice_annee < 4 && position + 1 < capacite){
+        dest[position] = annee_4[indice_annee];
+        position++;
+        indice_annee++;
+    }
+
+    size_t indice_id = 0;
+    while (position + 1 < capacite && id_norm[indice_id] != '\0'){
+        dest[position] = id_norm[indice_id];
+        position++;
+        indice_id++;
+    }
+    dest[position] = '\0';//%04d (année) sur 4 chiffres
 }
 
 // cree un maillon victime avec toutes les infos de biblio.h
@@ -103,14 +127,25 @@ Vehicule* trouver_ou_creer_vehicule_crash(Vehicule** tete, char* vehicule_id, in
     if (nouveau == NULL){
         erreur_fatale("Allocation memoire impossible pour un vehicule");
     }
-    snprintf(nouveau->vehicule_id, sizeof(nouveau->vehicule_id), "%s", vehicule_id);
+
+    size_t capacite = sizeof(nouveau->vehicule_id);
+    size_t indice = 0;
+    if (vehicule_id != NULL && capacite > 0){
+        while (indice + 1 < capacite && vehicule_id[indice] != '\0'){
+            nouveau->vehicule_id[indice] = vehicule_id[indice];
+            indice++;
+        }
+        nouveau->vehicule_id[indice] = '\0';
+    }
+
     nouveau->purpose = purpose;
     nouveau->pVictime = NULL;
     nouveau->suivant = NULL;
 
     if (precedent == NULL){
         *tete = nouveau;
-    } else {
+    }
+    else {
         precedent->suivant = nouveau;
     }
     return nouveau;
@@ -126,26 +161,26 @@ pAccident rechercher_accident_crash(pAccident racine, int annee, char* id_collis
 // affiche un accident dont ses vehicules(id + purpose) et pour chacun ses victimes
 void afficher_crash(pAccident crash){
     if (crash == NULL) {
-        printf("\n  Aucun accident trouve pour cette recherche.\n");
+        printf("\nAucun accident trouve pour cette recherche.\n");
         return;
     }
 
     afficher_titre("CRASH_DATA");
-    printf("  Accident cle : %s\n\n", crash->cle);
+    printf("Accident cle : %s\n\n", crash->cle);
 
     Vehicule* v = crash->pVehicule;
     int num_vehicule = 1;//numero d'ordre d'affichage (1er,2e)
     while (v != NULL){
-        printf("  Vehicule %d -> ID : %s | purpose : %d\n",
+        printf("Vehicule %d -> ID : %s | purpose : %d\n",
                num_vehicule, v->vehicule_id, v->purpose);
 
         Victime* vic = v->pVictime;
         int num_victime = 1;
         if (vic == NULL){
-            printf("    (Aucune victime enregistree pour ce vehicule)\n");
+            printf("(Aucune victime enregistree pour ce vehicule)\n");
         }
         while (vic != NULL){
-            printf("    - Victime %d : age = %d | genre = %d | type = %d | place = %d | gravite = %d\n",
+            printf("- Victime %d : age = %d | genre = %d | type = %d | place = %d | gravite = %d\n",
                    num_victime, vic->age, vic->genre, vic->type, vic->place, vic->gravite);
             vic = vic->suivant;
             num_victime++;
@@ -187,7 +222,7 @@ unsigned long charger_crashs(char* chemin, pAccident* racine){
         nb_lignes++;
     }
 
-    printf("  %lu lignes traitees, %lu lignes mal formees ignorees\n",nb_lignes, lecteur.nb_ignorees);
+    printf("%lu lignes traitees, %lu lignes mal formees ignorees\n",nb_lignes, lecteur.nb_ignorees);
 
     csv_fermer(&lecteur);
     return nb_lignes;
@@ -199,12 +234,10 @@ void lancer_crash_data(char* chemin){
     int annee;
     char saisie[64];
 
-    printf("\nChargement de %s ...\n", chemin);
     charger_crashs(chemin, &racine);
 
     do {
-        printf("\nEntrez l'annee de l'accident (%d-%d, 0 pour revenir) :\n",
-               ANNEE_MIN, ANNEE_MAX);
+        printf("\nEntrez l'annee de l'accident (%d-%d, 0 pour revenir) :\n", ANNEE_MIN, ANNEE_MAX);
         annee = lire_entier("> ", 0, ANNEE_MAX);
 
         if (annee == 0) {
@@ -213,7 +246,7 @@ void lancer_crash_data(char* chemin){
 
         // annee hors interval:on refuse et on redemande
         if (annee < ANNEE_MIN || annee > ANNEE_MAX){
-            printf("  Annee invalide : elle doit etre comprise entre %d et %d.\n",
+            printf("Annee invalide : elle doit etre comprise entre %d et %d.\n",
                    ANNEE_MIN, ANNEE_MAX);
             continue;
         }
@@ -226,18 +259,18 @@ void lancer_crash_data(char* chemin){
         }
 
         // si la ligne est trop longue on doit vider le reste du buffer
-        size_t len = strlen(saisie);
-        if (len > 0 && saisie[len - 1] == '\n'){
-            saisie[len - 1] = '\0';
-        } else{
+        size_t longueur = strlen(saisie);
+        if (longueur > 0 && saisie[longueur - 1] == '\n'){
+            saisie[longueur - 1] = '\0';
+        }
+        else{
             int c;
             while ((c = getchar()) != '\n' && c != EOF){
             }
         }
 
         if (!id_saisie_valide(saisie)){
-            printf("  Identifiant invalide : %d chiffres maximum, chiffres uniquement.\n",
-                   LONGUEUR_ID_COLLISION);
+            printf("Identifiant invalide : %d chiffres maximum, chiffres uniquement.\n", LONGUEUR_ID_COLLISION);
             continue;
         }
 
@@ -245,5 +278,5 @@ void lancer_crash_data(char* chemin){
         afficher_crash(trouve);
     } while (annee != 0);
 
-    liberer_AVL(racine);//on libere tout larbre avant de revenir au menu
+    liberer_AVL(racine);//on libere tout l'arbre avant de revenir au menu
 }
