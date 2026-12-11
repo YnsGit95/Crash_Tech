@@ -49,7 +49,7 @@ lisible et eesthetique pour que les prof ils puissent comprendre notre logique a
 apres yanis et amir sur la partie age data ils lont terminé avec commentaire sur chaque partie (pour ce axe dage data on trouve une solution pour enlever une variable global cetait un tableau double ou yen a genre et type 
 on la juste placer au sein de la fonction elle meme pour eviter davoir tomber dans le probleme de variable global)
 pendant la derniere sience dinfo avant que les soutenances ont commences on a fait un bilan on a trouve que tout est bien il manque que le rapport du groupe ou on a du sinspirer de notre fichier avancement
-ou on a decrit tout ce quon a fait en details.et yen encore un petit probleme lucien il a vu que notre crash data .c etait un peu moche il la change la structuration du code pour que ca soit bien esthetique .et comme ca on a terminer
+ou on a decrit tout ce quon a fait en details.et yen encore un petit probleme lucien il a vu que notre crash data .c etait un peu moche il la change la structuration du code pour que ca soit bien esthetique .en plus notre year data prend pas mal de temps a se compiler sur un fichier de 1.2millions de ligne ca cetait a cause de notre liste qui etait oblige par le sujet.et comme ca on a terminer
 notre projet concernant lanalyse des donnees daccident de semestre 1 avec une bonne gratitude a notre solidarite en tant que groupe quils ont pu sorti des problemes quil lont rencontres sans des influences sur notre progres 
 
 
