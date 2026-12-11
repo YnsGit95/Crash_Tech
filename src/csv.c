@@ -22,7 +22,7 @@ int champ_entier(char* champ, int* resultat){
     return champ_entier(champ, resultat);//sinon comme d'habitude
 }
 
-// Copie une colonne texte dans destination si elle rentre dans le tableau (sinon on refuse) (taille = nombre de cases du tableau avec'\0'compris)
+//Copie une colonne texte dans destination si elle rentre dans le tableau (sinon on refuse)(taille= nombre de cases du tableau avec'\0'compris)
  int champ_texte(char* champ, char* destination, size_t taille){
     size_t lg = strlen(champ);
     if (lg == 0 || lg >= taille)//">=" car il faut une case pour le '\0' 
@@ -32,25 +32,25 @@ int champ_entier(char* champ, int* resultat){
 }
 
 int lire_ligne(char *texte, LigneCsv *res){
-    char *champs[9];   // champs[0] = début de la colonne 1 jusqu'a champs[8] = debut de la colonne 9
-    char *p =texte;   // endroit où on est dans la ligne (on commence au début)
+    char *champs[9];   //champs[0]=début de la colonne 1 jusqu'a champs[8] = debut de la colonne 9
+    char *p =texte;   //endroit où on est dans la ligne (on commence au début)
     int i;
-    for (i = 0;i<9; i++){      // On répète pour chacune des 9 colonnes
-        champs[i] = p;             // La colonne i commence ici
+    for (i = 0;i<9; i++){      //on répète pour chacune des 9 colonnes
+        champs[i] = p;             //La colonne i commence ici
         p = strchr(p, ';');        //On cherche le  point virgul qui la termine pouur qu'on met notre '\0'
-        if (p == NULL){           // si on trouve pas le point virgul
-            break;                 // on arrête de chercher cest a dire quon a terminer la ligne
+        if (p == NULL){           //si on trouve pas le point virgul
+            break;                 //on arrête de chercher cest a dire quon a terminer la ligne
         }
-        *p ='\0'; // On remplace le point virgul par '\0'
-        p++;   // On avance d'un cran pour commencer la colonne suivante
+        *p ='\0'; //On remplace le point virgul par '\0'
+        p++;   //On avance d'un cran pour commencer la colonne suivante
     }
-    if (i != 8){ // Si on n'a pas trouvé 9 colonnes (la 9e n'a pas de ';' donc i vaut 8 à la sortie du break)
-        return 0; // la ligne est mauvaise
+    if (i != 8){ //Si on n'a pas trouvé 9 colonnes (la 9e n'a pas de ';' donc i vaut 8 à la sortie du break)
+        return 0; //la ligne est mauvaise
     }
     if (!champ_entier(champs[0], &res->annee)){//col 1:année
         return 0;
     }
-    if (!champ_texte(champs[1], res->collision_id, sizeof res->collision_id)){//col2:nombre d'accident
+    if (!champ_texte(champs[1], res->collision_id, sizeof res->collision_id)){//COL2:nombre d'accident
         return 0;
     }
     if (!champ_texte(champs[2], res->vehicule_id, sizeof res->vehicule_id)){//col 3 : num de véhicule
@@ -97,12 +97,12 @@ void csv_ouvrir(LecteurCsv* lecteur, char* chemin) {
     }
 }
 
-//appres on va lire ligne parligne jusqua trouver une ligne correcte (sous le format quon voulait avoir) et on va le recuperer
+//appres on va lire ligne parligne jusqua trouver une ligne correcte (sous le format quon voulait avoir) et on va la recuperer
 int csv_suivante(LecteurCsv* lecteur, LigneCsv* res) {
     while (getline(&lecteur->buffer, &lecteur->capacite, lecteur->fichier) != -1) {
         lecteur->num_ligne++;
         retirer_fin_ligne(lecteur->buffer);
-//avec continue on continu a parcourir le tableau on la mis juste pour la robustesse de notre programme 
+//avec continue on continu a parcourir le tableau(cette boucle if on la mis juste pour la robustesse de notre programme) 
         if (lecteur->buffer[0] == '\0'){
             continue;   
         }
