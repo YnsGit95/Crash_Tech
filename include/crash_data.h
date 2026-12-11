@@ -1,10 +1,18 @@
 #ifndef CRASH_DATA_H
 #define CRASH_DATA_H
 
+#include "biblio.h"
+#include <ctype.h>
 #include "avl.h"
+#include "menu.h"
+#include "utils.h"
 #include "csv.h"
 //taille de la clé d'un accident:4 chiffres d'année +8 chiffres d'identifiant + '\0'
 #define TAILLE_CLE_CRASH 13
+#define LONGUEUR_ID_COLLISION 8
+
+void normaliser_id_collision(const char* src, char* dest, size_t taille);
+int id_saisie_valide(const char* s);
 
 //fabrique la cle a partir de l'annee et du collision_id
 void fabriquer_cle_crash(char* dest, int taille_dest, int annee, char* id_collision);
@@ -19,5 +27,6 @@ unsigned long charger_crashs(char* chemin, pAccident* racine);//lit le fichier C
 pAccident rechercher_accident_crash(pAccident racine, int annee, char* id_collision);//cherche l'accident correspondant à l'année et au collision_id et renvoie NULL s'il n'existe pas.
 void afficher_crash(pAccident crash);//affiche un accident:ses vehicules(avec le motif du trajet)puis les victimes de chacun.
 void lancer_crash_data(char* chemin);//elle charge le fichier puis boucle sur les recherches de lutilisateur
+unsigned long charger_crashs(char* chemin, pAccident* racine);
 
 #endif
