@@ -31,7 +31,7 @@ puisque yanis et lucien ils lont deja fait donc amir il doit se ratrapper en she
 apres quon a terminer le make file on est passere a faire le age data donc on a bien compris le sujet  de  cette partie on est partie a sa .h n mis les fonctions quil faut et apres on a commence le age data .c et cest amir qui a commence a code ces fonctions et  appres yanis il a repris et 
 et a teerminer cette partie.
 lucien il a commencer les avl (il a eu un petit probleme sur la comprehension de sujet de cette partie)
-mais avec tous ca on a commisq une grosse faute on est partie pour un menu qui fait gerer  les trois parti mais apres lucien il a dit quon peut pas faire ca donc on a eu des doutes sur la maniere avec la quelle on peut gere
+mais avec tous ca on a commis une grosse faute on est partie pour un menu qui fait gerer  les trois parti mais apres lucien il a dit quon peut pas faire ca donc on a eu des doutes sur la maniere avec la quelle on peut gere
 notre projet donc on a demande a notre charge de td elle nous a dit quon peut le faire et ca un plus en fait 
 
 /->yanis il a decide de partir pour les deux choix il a dit on va faire le menu soit avec un menu guide sans on compile directement la partie quon a besoin et en plus il la code 
@@ -41,8 +41,17 @@ notre projet donc on a demande a notre charge de td elle nous a dit quon peut le
     
 
 
+-4eme semaine est la derniere semaine on a fait un bilan tous les .h sont bien mis avec leurs commentaires qui expliques le fonctionnement de chaque prototype de fonction avce le makefile qui est tres bien entretenue 
+mais pour les .c le year  data cest bien fait lage data on a pas encore les fonctions daffichage et aussi l avl qui nest pas encore terminé et le crash data .c nest pas encore fait donc on se trouve en retard par rapport au
+temps qui reste pour finir le projet on a acceleree un petit peu le  rythme de notre avancement cest pourquoi lucien il a decidé de completer la partie de crash data(puisquil a bien bosser sur cette partie des la premiere 
+semaine )apres amir et yanis ont tous revue en ajoutant des commentaires pourque sa soit bien lisible et comprehensible (on sait que la partie nest pas parfaitement faite mais on a essaye que ca soit le plus max possible
+lisible et eesthetique pour que les prof ils puissent comprendre notre logique a faire les fonction(de plus yen a des commentaire sur chaque variables pour que nimporte quelle personne sait ce que sait)
+apres yanis et amir sur la partie age data ils lont terminé avec commentaire sur chaque partie (pour ce axe dage data on trouve une solution pour enlever une variable global cetait un tableau double ou yen a genre et type 
+on la juste placer au sein de la fonction elle meme pour eviter davoir tomber dans le probleme de variable global)
+pendant la derniere sience dinfo avant que les soutenances ont commences on a fait un bilan on a trouve que tout est bien il manque que le rapport du groupe ou on a du sinspirer de notre fichier avancement
+ou on a decrit tout ce quon a fait en details.et yen encore un petit probleme lucien il a vu que notre crash data .c etait un peu moche il la change la structuration du code pour que ca soit bien esthetique .et comme ca on a terminer
+notre projet concernant lanalyse des donnees daccident de semestre 1 avec une bonne gratitude a notre solidarite en tant que groupe quils ont pu sorti des problemes quil lont rencontres sans des influences sur notre progres 
 
-    
 
 
 
