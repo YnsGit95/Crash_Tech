@@ -170,21 +170,21 @@ void barre_vers_gauche(int n){
 }//on fait les espaces afin d'avoir 20 cases
 
 // barre collée au centre(vers la droite):'#' puis espaces
-void barre_vers_droite(int n{//ici cest linverse de la precedente
+void barre_vers_droite(int n){  //ici cest linverse de la precedente
     repeter('#', n);
     repeter(' ', LARGEUR_BARRE - n);
 }
 
-void texte_a_gauche(char* texte, int largeur){//tout a fait pareils que barre vers gauche mais dans notre cas on affiche un texte
+void texte_a_gauche(char* texte, int largeur){  //tout a fait pareils que barre vers gauche mais dans notre cas on affiche un texte
     printf("%s", texte);
-    int reste = largeur - (int)strlen(texte);//nombre d'espace a rajouter
+    int reste = largeur - (int)strlen(texte);  //nombre d'espace a rajouter
     if (reste > 0){
         repeter(' ', reste);
     }
 }
 
-void texte_a_droite(char* texte, int largeur){////tout a fait pareils que barre vers droite mais dans notre cas on affiche un texte
-    int reste = largeur - (int)strlen(texte);//nombre d'espace a rajouter
+void texte_a_droite(char* texte, int largeur){  //tout a fait pareils que barre vers droite mais dans notre cas on affiche un texte
+    int reste = largeur - (int)strlen(texte);  //nombre d'espace a rajouter
     if (reste > 0){
         repeter(' ', reste);
     }
