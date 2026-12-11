@@ -28,7 +28,7 @@ int lire_entier(char* invite, int min, int max){//invite cest le texte mis avant
     char* fin;//on va verifier la conversion avec cette variable
 
     while (1) {//1 voulait dire vrai
-        printf("%s", invite);//on afficher ce qui est avant la saisie et apres on va lire la saisie
+        printf("%s", invite);//on afficher ce qui est avant la saisie(le texte dans invite) et apres on va lire la saisie
         lecture_ligne(saisie, sizeof saisie);
 
         long valeur = strtol(saisie, &fin, 10);//le fin nous dit ou on doit sarrete dans ce qui est tape(des la premiere lettre on sarrete)
@@ -46,7 +46,7 @@ Mode menu_choisir_mode(){//notre menu principal
     printf("  3. Rechercher un accident        (CRASH_DATA)\n");
     printf("  0. Quitter\n");
 
-    switch (lire_entier("> ", 0, 3)){//on va lire lentier saisie(ca doit etre entre 0 et 3
+    switch (lire_entier("> ", 0, 3)){//on va lire lentier saisie(ca doit etre entre 0 et 3)
         case 1: return MODE_YEAR;
         case 2: return MODE_AGE;
         case 3: return MODE_CRASH;
@@ -62,7 +62,7 @@ int est_un_csv(char* nom){//on va voir si cest un csv ou pas
 //affiche les .csv du dossier data/ numérotés à partir de 1 et renvoie leur nombre
  //Si "cible" vaut un numéro elle copie le nom correspondant dans "nom_trouve" 
 int parcourir_csv(int cible, char* nom_trouve, size_t taille){
-    DIR* dossier = opendir(DOSSIER_DONNEES);//dossier donnee cest le data 
+    DIR* dossier = opendir(DOSSIER_DONNEES);//dossier donnée cest le data 
     if (dossier == NULL)//elle renvoie null si le dossier nexiste pas
         return 0;
 
